@@ -126,7 +126,100 @@ export const SIGNAL_DESCRIPTIONS: Record<string, string> = {
 export const COLOR_HEX: Record<string, string> = {
 	oxblood: '#4A0E0E',
 	'chocolate brown': '#3B2314',
-	'butter yellow': '#F2D492'
+	'butter yellow': '#F2D492',
+	'forest green': '#1B4332',
+	navy: '#1B2A4A'
+};
+
+/** One hand-picked cover photo per trend. The automatic covers come
+ * from the newest article that mentions a trend, which can show the
+ * wrong thing, so a curated photo always wins when one exists. Add
+ * one line per new trend. */
+export interface CuratedCover {
+	imageUrl: string;
+	source: string;
+}
+
+export const CURATED_COVERS: Record<string, CuratedCover> = {
+	denim: {
+		imageUrl:
+			'https://images.pexels.com/photos/10596847/pexels-photo-10596847.jpeg?auto=compress&cs=tinysrgb&h=627&fit=crop&w=1200',
+		source: 'Pexels'
+	},
+	'forest green': {
+		imageUrl:
+			'https://images.pexels.com/photos/18090074/pexels-photo-18090074/free-photo-of-woman-in-green-dress-walking-in-forest.jpeg?auto=compress&cs=tinysrgb&w=600',
+		source: 'Pexels'
+	},
+	stripes: {
+		imageUrl: 'https://static-my.zacdn.com/p/obstyle-3706-2659604-1.jpg',
+		source: 'Zalora'
+	},
+	navy: {
+		imageUrl: 'https://woman-trend.com/wp-content/uploads/2024/05/17-11.jpg',
+		source: 'Woman Trend'
+	},
+	'quiet luxury': {
+		imageUrl: 'https://shopverve.com/cdn/shop/articles/Quiet_Luxury.jpg?v=1725970537&width=800',
+		source: 'ShopVerve'
+	},
+	'leopard print': {
+		imageUrl:
+			'https://images.pexels.com/photos/20657040/pexels-photo-20657040.jpeg?auto=compress&cs=tinysrgb&w=600&loading=lazy',
+		source: 'Pexels'
+	},
+	oxblood: {
+		imageUrl:
+			'https://media.sheerluxe.me/au15sOUiuJwsR_ShGaHp7bd5MZc=/600x800/smart/https%3A%2F%2Fsheerluxe.me%2Fsites%2Fsheerluxe-me%2Ffiles%2Farticles%2F2025%2F09%2Fsl-me-160925-site-assets-burgundy-thumb.jpg',
+		source: 'SheerLuxe'
+	},
+	sheer: {
+		imageUrl:
+			'https://images.pexels.com/photos/7716931/pexels-photo-7716931.jpeg?auto=compress&cs=tinysrgb&w=600&loading=lazy',
+		source: 'Pexels'
+	},
+	'chocolate brown': {
+		imageUrl:
+			'https://www.staedterstyle.com/wp-content/uploads/2025/11/Brown-Fall-Outfits-That-Prove-Minimalist-Chic-is-Everything.jpg',
+		source: 'StaedterStyle'
+	},
+	'oversized blazer': {
+		imageUrl:
+			'https://roamquest.net/wp-content/uploads/2025/12/fashion-outfit-studio-fashion-photo-of-a-woman-wearing-an-oversiz-0.webp',
+		source: 'RoamQuest'
+	},
+	plaid: {
+		imageUrl:
+			'https://assets.myntassets.com/h_1440,q_95,w_1080/assets/images/2024/SEPTEMBER/18/KFusATOf_6d66a2d51a424e30b1e9c80c685ae981.jpg',
+		source: 'Myntra'
+	},
+	'polka dots': {
+		imageUrl: 'https://www.fashionacy.com/wp-content/uploads/2023/04/how-to-wear-polka-dots-women.jpg',
+		source: 'Fashionacy'
+	},
+	'eclectic maximalist': {
+		imageUrl:
+			'https://cassette.sphdigital.com.sg/image/herworld/a93dd0ad7be9da5fb0811ed5a0c79216628713846b103ac640eaba7267ff2ed4?w=660&q=85',
+		source: 'Her World'
+	},
+	'moto jacket': {
+		imageUrl:
+			'https://images.pexels.com/photos/15231601/pexels-photo-15231601.jpeg?auto=compress&cs=tinysrgb&w=600',
+		source: 'Pexels'
+	},
+	'ballet flats': {
+		imageUrl:
+			'https://cdn.shopify.com/s/files/1/0193/9085/7315/files/ballet_flat_blog_image_3_1024x1024.jpg?v=1662368133',
+		source: 'Bloch'
+	},
+	'barrel jeans': {
+		imageUrl: 'https://media.stylist.co.uk/app/uploads/2025/03/albaray-1120x1120.jpg',
+		source: 'Stylist'
+	},
+	'butter yellow': {
+		imageUrl: 'https://style2bloom.com/outfits/look-107.webp',
+		source: 'Style2Bloom'
+	}
 };
 
 /** Pantone Color of the Year 2025, shown on the colors page for context. */
