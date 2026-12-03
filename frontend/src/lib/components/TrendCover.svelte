@@ -8,6 +8,7 @@
 		slugify
 	} from '$lib/trends';
 	import type { CoverImage, ScoredTrend } from '$lib/types';
+	import ColorSwatch from '$lib/components/ColorSwatch.svelte';
 
 	export let trend: ScoredTrend;
 	export let rank: number;
@@ -50,6 +51,9 @@
 			>
 				Photo: {cover.source}
 			</span>
+			{#if isColor && hex}
+				<ColorSwatch {hex} label={trend.canonicalAttribute} />
+			{/if}
 		{:else if isColor && hex}
 			<div
 				class={featured ? 'aspect-[16/7] w-full' : 'aspect-[4/3] w-full'}

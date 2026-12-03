@@ -143,82 +143,88 @@ export interface CuratedCover {
 export const CURATED_COVERS: Record<string, CuratedCover> = {
 	denim: {
 		imageUrl:
-			'https://images.pexels.com/photos/10596847/pexels-photo-10596847.jpeg?auto=compress&cs=tinysrgb&h=627&fit=crop&w=1200',
-		source: 'Pexels'
+			'https://cdn.cosmos.so/b6d83ceb-3e28-40bd-9130-6583975a200b?format=webp&w=1200',
+		source: 'Cosmos'
 	},
 	'forest green': {
 		imageUrl:
-			'https://images.pexels.com/photos/18090074/pexels-photo-18090074/free-photo-of-woman-in-green-dress-walking-in-forest.jpeg?auto=compress&cs=tinysrgb&w=600',
-		source: 'Pexels'
+			'https://images.squarespace-cdn.com/content/v1/5952b8632994ca7b0aaf5103/1506710086583-BG64A9MYIVXYVVIBOHDZ/040_065.jpg?format=1000w',
+		source: 'Madame Figaro'
 	},
 	stripes: {
-		imageUrl: 'https://static-my.zacdn.com/p/obstyle-3706-2659604-1.jpg',
-		source: 'Zalora'
+		imageUrl:
+			'https://cdn.mos.cms.futurecdn.net/whowhatwear/posts/224499/-224499-1495073781285-image.jpg',
+		source: 'Who What Wear'
 	},
 	navy: {
-		imageUrl: 'https://woman-trend.com/wp-content/uploads/2024/05/17-11.jpg',
-		source: 'Woman Trend'
+		imageUrl:
+			'https://pah-agency.com/wp-content/uploads/2019/11/style_5b7e2073a63c8-1118x1400-818x1024.jpg',
+		source: 'Vogue'
 	},
 	'quiet luxury': {
-		imageUrl: 'https://shopverve.com/cdn/shop/articles/Quiet_Luxury.jpg?v=1725970537&width=800',
-		source: 'ShopVerve'
+		imageUrl:
+			'https://i.pinimg.com/originals/ff/57/f5/ff57f5a6831f7684b657f560780fc431.jpg',
+		source: 'Pinterest'
 	},
 	'leopard print': {
 		imageUrl:
-			'https://images.pexels.com/photos/20657040/pexels-photo-20657040.jpeg?auto=compress&cs=tinysrgb&w=600&loading=lazy',
-		source: 'Pexels'
+			'https://images-prod.dazeddigital.com/1280/azure/dazed-prod/1160/6/1166737.jpg',
+		source: 'Dazed'
 	},
 	oxblood: {
 		imageUrl:
-			'https://media.sheerluxe.me/au15sOUiuJwsR_ShGaHp7bd5MZc=/600x800/smart/https%3A%2F%2Fsheerluxe.me%2Fsites%2Fsheerluxe-me%2Ffiles%2Farticles%2F2025%2F09%2Fsl-me-160925-site-assets-burgundy-thumb.jpg',
-		source: 'SheerLuxe'
+			'https://cdn.cosmos.so/836bc4e5-4966-4826-b207-e32ce7c5e104?format=webp&w=1200',
+		source: 'Cosmos'
 	},
 	sheer: {
 		imageUrl:
-			'https://images.pexels.com/photos/7716931/pexels-photo-7716931.jpeg?auto=compress&cs=tinysrgb&w=600&loading=lazy',
-		source: 'Pexels'
+			'https://cdn.cosmos.so/d3e626c0-6e37-4590-af64-a261d234b3d0?format=webp&w=1200',
+		source: 'Cosmos'
 	},
 	'chocolate brown': {
 		imageUrl:
-			'https://www.staedterstyle.com/wp-content/uploads/2025/11/Brown-Fall-Outfits-That-Prove-Minimalist-Chic-is-Everything.jpg',
-		source: 'StaedterStyle'
+			'https://i.pinimg.com/originals/33/7d/c6/337dc6e72f820326b97533e52a9ef179.png',
+		source: 'Vogue'
 	},
 	'oversized blazer': {
 		imageUrl:
-			'https://roamquest.net/wp-content/uploads/2025/12/fashion-outfit-studio-fashion-photo-of-a-woman-wearing-an-oversiz-0.webp',
-		source: 'RoamQuest'
+			'https://i.pinimg.com/originals/e2/f4/42/e2f442542f4673083bf2bce5458d15f5.jpg',
+		source: 'Pinterest'
 	},
 	plaid: {
 		imageUrl:
-			'https://assets.myntassets.com/h_1440,q_95,w_1080/assets/images/2024/SEPTEMBER/18/KFusATOf_6d66a2d51a424e30b1e9c80c685ae981.jpg',
-		source: 'Myntra'
+			'https://blushes.ca/wp-content/uploads/2021/03/SilasTsang_2_Low-final-960x1200.jpg',
+		source: 'Blushes'
 	},
 	'polka dots': {
-		imageUrl: 'https://www.fashionacy.com/wp-content/uploads/2023/04/how-to-wear-polka-dots-women.jpg',
-		source: 'Fashionacy'
+		imageUrl:
+			'https://hollimodels.com.mx/wp-content/uploads/2025/08/2585121-800w-731x1024.jpg',
+		source: '5Eleven Magazine'
 	},
 	'eclectic maximalist': {
 		imageUrl:
-			'https://cassette.sphdigital.com.sg/image/herworld/a93dd0ad7be9da5fb0811ed5a0c79216628713846b103ac640eaba7267ff2ed4?w=660&q=85',
-		source: 'Her World'
+			'https://www.thefashionspot.com/wp-content/uploads/sites/11/gallery/dolce-gabbana-fall-2018/dolce-e-gabb-rf18-0964.jpg',
+		source: 'The Fashion Spot'
 	},
 	'moto jacket': {
 		imageUrl:
-			'https://images.pexels.com/photos/15231601/pexels-photo-15231601.jpeg?auto=compress&cs=tinysrgb&w=600',
-		source: 'Pexels'
+			'https://i.pinimg.com/originals/53/42/a9/5342a940cb892cd2f4a284fb048964c3.png',
+		source: 'Pinterest'
 	},
 	'ballet flats': {
 		imageUrl:
-			'https://cdn.shopify.com/s/files/1/0193/9085/7315/files/ballet_flat_blog_image_3_1024x1024.jpg?v=1662368133',
-		source: 'Bloch'
+			'https://cdn.phia.com/editorial-manager/editorials/3624c7b6d7824d8172a89df09d0aa9ce2a8cf6ef75be70d9aa700a3bd75fab76.jpg',
+		source: 'Phia'
 	},
 	'barrel jeans': {
-		imageUrl: 'https://media.stylist.co.uk/app/uploads/2025/03/albaray-1120x1120.jpg',
-		source: 'Stylist'
+		imageUrl:
+			'https://buscandoenelarmario.com/wp-content/uploads/2025/04/BARREL-LEG-JEANS-231224-GettyImages-1509951163.jpg',
+		source: 'Getty Images'
 	},
 	'butter yellow': {
-		imageUrl: 'https://style2bloom.com/outfits/look-107.webp',
-		source: 'Style2Bloom'
+		imageUrl:
+			'https://cdn.cosmos.so/b453a654-adea-407e-924a-355972dd7756?format=webp&w=1200',
+		source: 'Cosmos'
 	}
 };
 
