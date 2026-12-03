@@ -2,18 +2,23 @@
 	import {
 		CATEGORY_LABELS,
 		COLOR_HEX,
+		CURATED_COVERS,
 		bandForScore,
 		formatPercent,
 		slugify
 	} from '$lib/trends';
-	import type { ScoredTrend } from '$lib/types';
+	import type { CoverImage, ScoredTrend } from '$lib/types';
 
 	export let trend: ScoredTrend;
 	export let rank: number;
 	export let featured = false;
 
 	$: band = bandForScore(trend.score.trendScore);
-	$: cover = trend.coverImage;
+	$: curated = CURATED_COVERS[trend.canonicalAttribute];
+	let cover: CoverImage | null = null;
+	$: cover = curated
+		? { imageUrl: curated.imageUrl, source: curated.source, articleUrl: null, articleTitle: null }
+		: trend.coverImage;
 	$: isColor = trend.attributeType === 'color';
 	$: hex = COLOR_HEX[trend.canonicalAttribute];
 	$: seenIn = trend.sourceCategories.slice(0, 3).map((c) => CATEGORY_LABELS[c] ?? c);

@@ -4,12 +4,14 @@
 	import {
 		CATEGORY_LABELS,
 		COLOR_HEX,
+		CURATED_COVERS,
 		SIGNAL_LABELS,
 		STAGE_LABELS,
 		STAGE_STYLES,
 		bandForScore,
 		formatPercent
 	} from '$lib/trends';
+	import type { CoverImage } from '$lib/types';
 	import type { PageData } from './$types';
 
 	export let data: PageData;
@@ -17,6 +19,13 @@
 	$: detail = data.detail;
 	$: trend = detail?.trend;
 	$: band = trend ? bandForScore(trend.score.trendScore) : null;
+	$: curated = trend ? CURATED_COVERS[trend.canonicalAttribute] : undefined;
+	let cover: CoverImage | null = null;
+	$: cover = !trend
+		? null
+		: curated
+			? { imageUrl: curated.imageUrl, source: curated.source, articleUrl: null, articleTitle: null }
+			: trend.coverImage;
 	$: peakLabel = !trend
 		? ''
 		: trend.forecast.weeksToPeak === 0
@@ -44,25 +53,26 @@
 	{/if}
 
 	{#if trend && detail}
-		<!-- Cover -->
-		{#if trend.coverImage}
+		<!-- Cover: curated photo first, then the article photo, then the
+		     color block, then a typographic block, so a cover always shows. -->
+		{#if cover}
 			<figure>
 				<img
-					src={trend.coverImage.imageUrl}
-					alt={trend.coverImage.articleTitle ?? trend.canonicalAttribute}
+					src={cover.imageUrl}
+					alt={cover.articleTitle ?? trend.canonicalAttribute}
 					class="aspect-[16/7] w-full rounded-xl object-cover shadow-sm"
 				/>
 				<figcaption class="mt-2 text-xs text-stone-500">
-					Photo: {trend.coverImage.source}
-					{#if trend.coverImage.articleTitle && trend.coverImage.articleUrl}
+					Photo: {cover.source}
+					{#if cover.articleTitle && cover.articleUrl}
 						{' · '}
 						<a
-							href={trend.coverImage.articleUrl}
+							href={cover.articleUrl}
 							target="_blank"
 							rel="noreferrer"
 							class="font-medium text-rose-900 hover:underline"
 						>
-							{trend.coverImage.articleTitle}
+							{cover.articleTitle}
 						</a>
 					{/if}
 				</figcaption>
@@ -72,6 +82,15 @@
 				class="aspect-[16/7] w-full rounded-xl shadow-sm"
 				style="background-color: {COLOR_HEX[trend.canonicalAttribute]}"
 			></div>
+		{:else}
+			<div class="flex aspect-[16/7] w-full flex-col justify-end rounded-xl bg-stone-200 p-6 shadow-sm">
+				<p class="text-xs font-semibold uppercase tracking-widest text-stone-500">
+					{trend.attributeType}
+				</p>
+				<p class="text-5xl font-black capitalize leading-none tracking-tight text-stone-800">
+					{trend.canonicalAttribute}
+				</p>
+			</div>
 		{/if}
 
 		<!-- Header -->
