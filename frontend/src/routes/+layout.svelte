@@ -1,5 +1,19 @@
 <script lang="ts">
 	import '../app.css';
+	import { afterNavigate } from '$app/navigation';
+	import { navigating } from '$app/stores';
+	import RunwayLoader from '$lib/components/RunwayLoader.svelte';
+
+	// The pages load their data in the browser, and the free backend can
+	// take up to a minute to wake up, so the first load would otherwise
+	// sit blank. `$navigating` only covers client-side navigations, not
+	// the first load, so track that separately: the loader shows until
+	// the first navigation completes. afterNavigate fires for the
+	// initial load too.
+	let firstLoadDone = false;
+	afterNavigate(() => {
+		firstLoadDone = true;
+	});
 </script>
 
 <div class="min-h-screen bg-stone-50 text-stone-900 antialiased">
@@ -18,6 +32,14 @@
 			</nav>
 		</div>
 	</header>
+
+	{#if $navigating || !firstLoadDone}
+		<div class="border-b border-rose-900/20 bg-rose-50">
+			<div class="mx-auto max-w-6xl px-6">
+				<RunwayLoader />
+			</div>
+		</div>
+	{/if}
 
 	<main class="mx-auto min-h-screen max-w-6xl px-6 py-8">
 		<slot />
