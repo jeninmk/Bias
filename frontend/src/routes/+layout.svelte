@@ -41,7 +41,7 @@
 	</header>
 
 	{#if $navigating || !firstLoadDone}
-		<div class="border-b border-rose-900/20 bg-rose-50">
+		<div class="border-b border-stone-200 bg-stone-50">
 			<div class="mx-auto max-w-6xl px-6">
 				<RunwayLoader />
 			</div>
