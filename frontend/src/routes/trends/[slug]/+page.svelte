@@ -20,13 +20,23 @@
 	$: detail = data.detail;
 	$: trend = detail?.trend;
 	$: band = trend ? bandForScore(trend.score.trendScore) : null;
-	$: curated = trend ? CURATED_COVERS[trend.canonicalAttribute] : undefined;
-	let cover: CoverImage | null = null;
-	$: cover = !trend
-		? null
-		: curated
-			? { imageUrl: curated.imageUrl, source: curated.source, articleUrl: null, articleTitle: null }
-			: trend.coverImage;
+	$: curated = trend ? (CURATED_COVERS[trend.canonicalAttribute] ?? []) : [];
+	// Curated photos first (2 to 3 per trend, each from a different
+	// source), then the single automatic article photo, then nothing.
+	let photos: CoverImage[] = [];
+	$: photos =
+		!trend
+			? []
+			: curated.length > 0
+				? curated.map((c) => ({
+						imageUrl: c.imageUrl,
+						source: c.source,
+						articleUrl: null,
+						articleTitle: null
+					}))
+				: trend.coverImage
+					? [trend.coverImage]
+					: [];
 	$: peakLabel = !trend
 		? ''
 		: trend.forecast.weeksToPeak === 0
@@ -54,44 +64,59 @@
 	{/if}
 
 	{#if trend && detail}
-		<!-- Cover: curated photo first, then the article photo, then the
-		     color block, then a typographic block, so a cover always shows. -->
-		{#if cover}
-			<figure class="relative">
-				<img
-					src={cover.imageUrl}
-					alt={cover.articleTitle ?? trend.canonicalAttribute}
-					class="aspect-[16/7] w-full rounded-xl object-cover shadow-sm"
-				/>
-				{#if trend.attributeType === 'color' && COLOR_HEX[trend.canonicalAttribute]}
-					<ColorSwatch
-						hex={COLOR_HEX[trend.canonicalAttribute]}
-						label={trend.canonicalAttribute}
-						size="detail"
-					/>
-				{/if}
-				<figcaption class="mt-2 text-xs text-stone-500">
-					Photo: {cover.source}
-					{#if cover.articleTitle && cover.articleUrl}
-						{' · '}
-						<a
-							href={cover.articleUrl}
-							target="_blank"
-							rel="noreferrer"
-							class="font-medium text-rose-900 hover:underline"
-						>
-							{cover.articleTitle}
-						</a>
-					{/if}
-				</figcaption>
-			</figure>
+		<!-- Cover: curated photos first (2 to 3 per trend), then the
+		     article photo, then the color block, then a typographic
+		     block, so a cover always shows. The photos display in
+		     portrait 3:4 slots instead of one wide banner that would
+		     crop them. -->
+		{#if photos.length > 0}
+			<div
+				class="grid gap-4 {photos.length === 1
+					? 'grid-cols-1'
+					: photos.length === 2
+						? 'grid-cols-2'
+						: 'grid-cols-3'}"
+			>
+				{#each photos as photo, i (photo.imageUrl)}
+					<figure class="relative">
+						<img
+							src={photo.imageUrl}
+							alt={photo.articleTitle ?? trend.canonicalAttribute}
+							class="{photos.length === 1
+								? 'aspect-[16/9]'
+								: 'aspect-[3/4]'} w-full rounded-xl object-cover shadow-sm"
+						/>
+						{#if i === 0 && trend.attributeType === 'color' && COLOR_HEX[trend.canonicalAttribute]}
+							<ColorSwatch
+								hex={COLOR_HEX[trend.canonicalAttribute]}
+								label={trend.canonicalAttribute}
+								size="detail"
+							/>
+						{/if}
+						<figcaption class="mt-2 text-xs text-stone-500">
+							Photo: {photo.source}
+							{#if photo.articleTitle && photo.articleUrl}
+								{' · '}
+								<a
+									href={photo.articleUrl}
+									target="_blank"
+									rel="noreferrer"
+									class="font-medium text-rose-900 hover:underline"
+								>
+									{photo.articleTitle}
+								</a>
+							{/if}
+						</figcaption>
+					</figure>
+				{/each}
+			</div>
 		{:else if trend.attributeType === 'color' && COLOR_HEX[trend.canonicalAttribute]}
 			<div
-				class="aspect-[16/7] w-full rounded-xl shadow-sm"
+				class="aspect-[16/9] w-full rounded-xl shadow-sm"
 				style="background-color: {COLOR_HEX[trend.canonicalAttribute]}"
 			></div>
 		{:else}
-			<div class="flex aspect-[16/7] w-full flex-col justify-end rounded-xl bg-stone-200 p-6 shadow-sm">
+			<div class="flex aspect-[16/9] w-full flex-col justify-end rounded-xl bg-stone-200 p-6 shadow-sm">
 				<p class="text-xs font-semibold uppercase tracking-widest text-stone-500">
 					{trend.attributeType}
 				</p>

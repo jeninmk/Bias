@@ -15,11 +15,23 @@
 	export let featured = false;
 
 	$: band = bandForScore(trend.score.trendScore);
-	$: curated = CURATED_COVERS[trend.canonicalAttribute];
-	let cover: CoverImage | null = null;
-	$: cover = curated
-		? { imageUrl: curated.imageUrl, source: curated.source, articleUrl: null, articleTitle: null }
-		: trend.coverImage;
+	$: curated = CURATED_COVERS[trend.canonicalAttribute] ?? [];
+	// Curated photos first (2 to 3 per trend, each from a different
+	// source), then the single automatic article photo, then nothing.
+	// The photos are portrait editorial shots, so they display in
+	// portrait 3:4 slots instead of a wide banner that would crop them.
+	let photos: CoverImage[] = [];
+	$: photos =
+		curated.length > 0
+			? curated.map((c) => ({
+					imageUrl: c.imageUrl,
+					source: c.source,
+					articleUrl: null,
+					articleTitle: null
+				}))
+			: trend.coverImage
+				? [trend.coverImage]
+				: [];
 	$: isColor = trend.attributeType === 'color';
 	$: hex = COLOR_HEX[trend.canonicalAttribute];
 	$: seenIn = trend.sourceCategories.slice(0, 3).map((c) => CATEGORY_LABELS[c] ?? c);
@@ -39,31 +51,58 @@
 	class="group block overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition hover:border-rose-900"
 >
 	<div class="relative">
-		{#if cover}
-			<img
-				src={cover.imageUrl}
-				alt={cover.articleTitle ?? trend.canonicalAttribute}
-				loading="lazy"
-				class={featured ? 'aspect-[16/7] w-full object-cover' : 'aspect-[4/3] w-full object-cover'}
-			/>
-			<span
-				class="absolute bottom-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-medium text-stone-600"
-			>
-				Photo: {cover.source}
-			</span>
-			{#if isColor && hex}
-				<ColorSwatch {hex} label={trend.canonicalAttribute} />
+		{#if photos.length > 0}
+			{#if featured && photos.length > 1}
+				<!-- Featured trend: the photos side by side in portrait
+				     slots, so none of them is cropped into a wide banner. -->
+				<div class="grid gap-3 {photos.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}">
+					{#each photos as photo, i (photo.imageUrl)}
+						<div class="relative">
+							<img
+								src={photo.imageUrl}
+								alt={photo.articleTitle ?? trend.canonicalAttribute}
+								loading="lazy"
+								class="aspect-[3/4] w-full object-cover"
+							/>
+							<span
+								class="absolute bottom-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-medium text-stone-600"
+							>
+								Photo: {photo.source}
+							</span>
+							{#if i === 0 && isColor && hex}
+								<ColorSwatch {hex} label={trend.canonicalAttribute} />
+							{/if}
+						</div>
+					{/each}
+				</div>
+			{:else}
+				<img
+					src={photos[0].imageUrl}
+					alt={photos[0].articleTitle ?? trend.canonicalAttribute}
+					loading="lazy"
+					class={featured
+						? 'aspect-[16/9] w-full object-cover'
+						: 'aspect-[3/4] w-full object-cover'}
+				/>
+				<span
+					class="absolute bottom-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-medium text-stone-600"
+				>
+					Photo: {photos[0].source}
+				</span>
+				{#if isColor && hex}
+					<ColorSwatch {hex} label={trend.canonicalAttribute} />
+				{/if}
 			{/if}
 		{:else if isColor && hex}
 			<div
-				class={featured ? 'aspect-[16/7] w-full' : 'aspect-[4/3] w-full'}
+				class={featured ? 'aspect-[16/9] w-full' : 'aspect-[3/4] w-full'}
 				style="background-color: {hex}"
 			></div>
 		{:else}
 			<div
 				class="{featured
-					? 'aspect-[16/7]'
-					: 'aspect-[4/3]'} flex w-full flex-col justify-end bg-stone-200 p-4"
+					? 'aspect-[16/9]'
+					: 'aspect-[3/4]'} flex w-full flex-col justify-end bg-stone-200 p-4"
 			>
 				<p class="text-xs font-semibold uppercase tracking-widest text-stone-500">
 					{trend.attributeType}
