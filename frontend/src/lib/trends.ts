@@ -131,101 +131,255 @@ export const COLOR_HEX: Record<string, string> = {
 	navy: '#1B2A4A'
 };
 
-/** One hand-picked cover photo per trend. The automatic covers come
- * from the newest article that mentions a trend, which can show the
- * wrong thing, so a curated photo always wins when one exists. Add
- * one line per new trend. */
+/** Hand-picked cover photos per trend, 2 to 3 each. The automatic
+ * covers come from the newest article that mentions a trend, which
+ * can show the wrong thing, so curated photos always win when they
+ * exist. No two photos for one trend come from the same source.
+ * Add one entry per new photo, and one list per new trend. */
 export interface CuratedCover {
 	imageUrl: string;
 	source: string;
 }
 
-export const CURATED_COVERS: Record<string, CuratedCover> = {
-	denim: {
-		imageUrl:
-			'https://cdn.cosmos.so/b6d83ceb-3e28-40bd-9130-6583975a200b?format=webp&w=1200',
-		source: 'Cosmos'
-	},
-	'forest green': {
-		imageUrl:
-			'https://images.squarespace-cdn.com/content/v1/5952b8632994ca7b0aaf5103/1506710086583-BG64A9MYIVXYVVIBOHDZ/040_065.jpg?format=1000w',
-		source: 'Madame Figaro'
-	},
-	stripes: {
-		imageUrl:
-			'https://cdn.mos.cms.futurecdn.net/whowhatwear/posts/224499/-224499-1495073781285-image.jpg',
-		source: 'Who What Wear'
-	},
-	navy: {
-		imageUrl:
-			'https://pah-agency.com/wp-content/uploads/2019/11/style_5b7e2073a63c8-1118x1400-818x1024.jpg',
-		source: 'Vogue'
-	},
-	'quiet luxury': {
-		imageUrl:
-			'https://i.pinimg.com/originals/ff/57/f5/ff57f5a6831f7684b657f560780fc431.jpg',
-		source: 'Pinterest'
-	},
-	'leopard print': {
-		imageUrl:
-			'https://images-prod.dazeddigital.com/1280/azure/dazed-prod/1160/6/1166737.jpg',
-		source: 'Dazed'
-	},
-	oxblood: {
-		imageUrl:
-			'https://cdn.cosmos.so/836bc4e5-4966-4826-b207-e32ce7c5e104?format=webp&w=1200',
-		source: 'Cosmos'
-	},
-	sheer: {
-		imageUrl:
-			'https://cdn.cosmos.so/d3e626c0-6e37-4590-af64-a261d234b3d0?format=webp&w=1200',
-		source: 'Cosmos'
-	},
-	'chocolate brown': {
-		imageUrl:
-			'https://i.pinimg.com/originals/33/7d/c6/337dc6e72f820326b97533e52a9ef179.png',
-		source: 'Vogue'
-	},
-	'oversized blazer': {
-		imageUrl:
-			'https://i.pinimg.com/originals/e2/f4/42/e2f442542f4673083bf2bce5458d15f5.jpg',
-		source: 'Pinterest'
-	},
-	plaid: {
-		imageUrl:
-			'https://blushes.ca/wp-content/uploads/2021/03/SilasTsang_2_Low-final-960x1200.jpg',
-		source: 'Blushes'
-	},
-	'polka dots': {
-		imageUrl:
-			'https://hollimodels.com.mx/wp-content/uploads/2025/08/2585121-800w-731x1024.jpg',
-		source: '5Eleven Magazine'
-	},
-	'eclectic maximalist': {
-		imageUrl:
-			'https://www.thefashionspot.com/wp-content/uploads/sites/11/gallery/dolce-gabbana-fall-2018/dolce-e-gabb-rf18-0964.jpg',
-		source: 'The Fashion Spot'
-	},
-	'moto jacket': {
-		imageUrl:
-			'https://i.pinimg.com/originals/53/42/a9/5342a940cb892cd2f4a284fb048964c3.png',
-		source: 'Pinterest'
-	},
-	'ballet flats': {
-		imageUrl:
-			'https://cdn.phia.com/editorial-manager/editorials/3624c7b6d7824d8172a89df09d0aa9ce2a8cf6ef75be70d9aa700a3bd75fab76.jpg',
-		source: 'Phia'
-	},
-	'barrel jeans': {
-		imageUrl:
-			'https://buscandoenelarmario.com/wp-content/uploads/2025/04/BARREL-LEG-JEANS-231224-GettyImages-1509951163.jpg',
-		source: 'Getty Images'
-	},
-	'butter yellow': {
-		imageUrl:
-			'https://cdn.cosmos.so/b453a654-adea-407e-924a-355972dd7756?format=webp&w=1200',
-		source: 'Cosmos'
-	}
+export const CURATED_COVERS: Record<string, CuratedCover[]> = {
+	denim: [
+		{
+			imageUrl: 'https://cdn.cosmos.so/b6d83ceb-3e28-40bd-9130-6583975a200b?format=webp&w=1200',
+			source: 'Cosmos'
+		},
+		{
+			imageUrl: 'https://image.elle.no/840537.webp?imageId=840537&x=0.00&y=0.00&cropw=100.00&croph=100.00&width=960&height=1440&format=jpg',
+			source: 'Elle Norway'
+		},
+		{
+			imageUrl: 'https://images.squarespace-cdn.com/content/v1/56e08f834c2f850f604de326/1711462775627-VOBGM0LFO3RRBYLTX8TC/10.+112024.02.06_VOGUE_HK_07_116_finals_2500px+copy.jpg?format=750w',
+			source: 'Vogue Hong Kong'
+		}
+	],
+	'forest green': [
+		{
+			imageUrl: 'https://images.squarespace-cdn.com/content/v1/5952b8632994ca7b0aaf5103/1506710086583-BG64A9MYIVXYVVIBOHDZ/040_065.jpg?format=1000w',
+			source: 'Madame Figaro'
+		},
+		{
+			imageUrl: 'https://ellearabia.com/media/cache/ckeditor_photo_thumnail/files/content-body-images/3d2b34606525933aaafbb21bfc768402.jpeg',
+			source: 'Elle Arabia'
+		},
+		{
+			imageUrl: 'https://images.squarespace-cdn.com/content/v1/593318afbf629a72e049bfe6/baf60a6e-7153-4fdf-8942-0cd1d70cb6df/DSC00752.jpg?format=2500w',
+			source: 'Tony Ward'
+		}
+	],
+	stripes: [
+		{
+			imageUrl: 'https://cdn.mos.cms.futurecdn.net/whowhatwear/posts/224499/-224499-1495073781285-image.jpg',
+			source: 'Who What Wear'
+		},
+		{
+			imageUrl: 'https://iavogue.tmgrup.com.tr/original/16-05/10/vogue_duses_0026.jpg',
+			source: 'Vogue Türkiye'
+		},
+		{
+			imageUrl: 'https://i.pinimg.com/originals/9a/26/4c/9a264cf1d49bcf561aac43718e4b9f43.jpg',
+			source: 'Pinterest'
+		}
+	],
+	navy: [
+		{
+			imageUrl: 'https://pah-agency.com/wp-content/uploads/2019/11/style_5b7e2073a63c8-1118x1400-818x1024.jpg',
+			source: 'Vogue'
+		},
+		{
+			imageUrl: 'https://hellomagazin.hr/wp-content/uploads/2024/11/Suvremena-zena-koja-moze-biti-sto-god-pozeli-envy-room-hello-magazine-hrvatska-croatia-nova-kolekcija-dizajn-nikica-vijeko-4.webp',
+			source: 'Hello Magazine'
+		},
+		{
+			imageUrl: 'https://thumbnews.nateimg.co.kr/view610///news.nateimg.co.kr/orgImg/sh/2023/02/22/6821513_1011358_5537.jpg',
+			source: 'Marie Claire'
+		}
+	],
+	'quiet luxury': [
+		{
+			imageUrl: 'https://i.pinimg.com/originals/ff/57/f5/ff57f5a6831f7684b657f560780fc431.jpg',
+			source: 'Pinterest'
+		},
+		{
+			imageUrl: 'https://mediaslide-us.storage.googleapis.com/marilyn-ny/pictures/1151/12882/square-1774035724-4ba830a1f5e9cae1062546bd56091632.jpg',
+			source: 'Elle'
+		},
+		{
+			imageUrl: 'https://www.harpersbazaar.rs/wp-content/uploads/2025/12/IMG_5809-819x1024.jpg',
+			source: "Harper's Bazaar Serbia"
+		}
+	],
+	'leopard print': [
+		{
+			imageUrl: 'https://images-prod.dazeddigital.com/1280/azure/dazed-prod/1160/6/1166737.jpg',
+			source: 'Dazed'
+		},
+		{
+			imageUrl: 'https://www.fashiongonerogue.com/wp-content/uploads/2013/09/retro-glamour3.jpg',
+			source: 'Fashion Gone Rogue'
+		},
+		{
+			imageUrl: 'https://i.tmgrup.com.tr/vogue/original/15-06/07/picture_1080p-62723.jpg',
+			source: 'Vogue Türkiye'
+		}
+	],
+	oxblood: [
+		{
+			imageUrl: 'https://cdn.cosmos.so/836bc4e5-4966-4826-b207-e32ce7c5e104?format=webp&w=1200',
+			source: 'Cosmos'
+		},
+		{
+			imageUrl: 'https://images.squarespace-cdn.com/content/v1/55f45174e4b0fb5d95b07f39/1670689539469-TZ9QJQ8L4QPQEUMDFTWE/Valentina-Sampaio-by-Lea-Winkler-Vogue-Scandinavia-Dec-2022-00001.jpeg',
+			source: 'Vogue Scandinavia'
+		},
+		{
+			imageUrl: 'https://www.harpersbazaar.rs/wp-content/uploads/2025/11/3-1-768x1024.jpg',
+			source: "Harper's Bazaar Serbia"
+		}
+	],
+	sheer: [
+		{
+			imageUrl: 'https://cdn.cosmos.so/d3e626c0-6e37-4590-af64-a261d234b3d0?format=webp&w=1200',
+			source: 'Cosmos'
+		},
+		{
+			imageUrl: 'https://s.lahamag.com/attachments/40/1422016132.878484.original.jpg',
+			source: 'Laha Magazine'
+		},
+		{
+			imageUrl: 'https://www.issue-mag.it/wp-content/uploads/2025/08/TRANSPARENCIAS-ETEREAS-9.jpg',
+			source: 'Issue Magazine'
+		}
+	],
+	'chocolate brown': [
+		{
+			imageUrl: 'https://i.pinimg.com/originals/33/7d/c6/337dc6e72f820326b97533e52a9ef179.png',
+			source: 'Vogue'
+		},
+		{
+			imageUrl: 'https://i.pinimg.com/originals/d7/18/50/d718505e60e2d05f7a7da50902f6061e.jpg',
+			source: 'Pinterest'
+		},
+		{
+			imageUrl: 'https://cassette.sphdigital.com.sg/image/harpersbazaar/bec79200c38931392591fd84282e1d432a633eecbf7c0cb1d41789190e47ad4b?w=530&',
+			source: "Harper's Bazaar Singapore"
+		}
+	],
+	'oversized blazer': [
+		{
+			imageUrl: 'https://i.pinimg.com/originals/e2/f4/42/e2f442542f4673083bf2bce5458d15f5.jpg',
+			source: 'Pinterest'
+		},
+		{
+			imageUrl: 'https://files.elle.gr/Content/ImagesDatabase/7f/7fbadf63b00e426ab43701956c135b00.jpg?v=1&maxwidth=800&originalwidth=1365&',
+			source: 'Elle Greece'
+		},
+		{
+			imageUrl: 'https://cdn.mos.cms.futurecdn.net/whowhatwear/posts/308891/fall-2023-runway-basics-308891-1692217571033-main-1024-80.jpg.webp',
+			source: 'Who What Wear'
+		}
+	],
+	plaid: [
+		{
+			imageUrl: 'https://blushes.ca/wp-content/uploads/2021/03/SilasTsang_2_Low-final-960x1200.jpg',
+			source: 'Blushes'
+		},
+		{
+			imageUrl: 'https://images.squarespace-cdn.com/content/v1/5c3e73bd8f51307e9c226413/1548271684827-L4DRNH3GQTPAPJJR13A2/singles+magazine11.jpeg?format=1000w',
+			source: 'Singles Magazine'
+		},
+		{
+			imageUrl: 'https://issue-mag.cl/wp-content/uploads/2025/05/temp-24-1.jpg',
+			source: 'Issue Magazine'
+		}
+	],
+	'polka dots': [
+		{
+			imageUrl: 'https://hollimodels.com.mx/wp-content/uploads/2025/08/2585121-800w-731x1024.jpg',
+			source: '5Eleven Magazine'
+		},
+		{
+			imageUrl: 'https://i.mdel.net/i/db/2020/6/1348032/1348032-800w.jpg',
+			source: "Harper's Bazaar Arabia"
+		},
+		{
+			imageUrl: 'https://images.squarespace-cdn.com/content/v1/605e3436310d496b1bb3111c/32488a37-8a43-4b49-9cff-313517353ba9/HUB03.jpg?format=1000w',
+			source: 'Hube Magazine'
+		}
+	],
+	'eclectic maximalist': [
+		{
+			imageUrl: 'https://www.thefashionspot.com/wp-content/uploads/sites/11/gallery/dolce-gabbana-fall-2018/dolce-e-gabb-rf18-0964.jpg',
+			source: 'The Fashion Spot'
+		},
+		{
+			imageUrl: 'https://static-spur.hpplus.jp/upload/image/manager/159/eTY3YFA-1200.jpg',
+			source: 'SPUR'
+		},
+		{
+			imageUrl: 'https://i.pinimg.com/originals/a3/b4/f1/a3b4f11b817e9546eb1d90bd47aa1a22.jpg',
+			source: 'Pinterest'
+		}
+	],
+	'moto jacket': [
+		{
+			imageUrl: 'https://i.pinimg.com/originals/53/42/a9/5342a940cb892cd2f4a284fb048964c3.png',
+			source: 'Pinterest'
+		},
+		{
+			imageUrl: 'https://bazaarvietnam.vn/wp-content/uploads/2024/09/BZVN-Jennie-Debut-Solo-Album-3.jpg',
+			source: "Harper's Bazaar"
+		},
+		{
+			imageUrl: 'https://images.squarespace-cdn.com/content/v1/5ec84d3b5ab5c07d71957b17/1590217071290-BFVO94KN0BSK82WSIMSQ/vogue+japan.jpg?format=750w',
+			source: 'Vogue Japan'
+		}
+	],
+	'ballet flats': [
+		{
+			imageUrl: 'https://cdn.phia.com/editorial-manager/editorials/3624c7b6d7824d8172a89df09d0aa9ce2a8cf6ef75be70d9aa700a3bd75fab76.jpg',
+			source: 'Phia'
+		},
+		{
+			imageUrl: 'https://iavogue.tmgrup.com.tr/original/24-10/23/blu_a99534066.jpg',
+			source: 'Vogue Türkiye'
+		},
+		{
+			imageUrl: 'https://www.yesasia.ru/wp-content/uploads/2026/10/image-36-1280x1600.avif',
+			source: "Harper's Bazaar Korea"
+		}
+	],
+	'barrel jeans': [
+		{
+			imageUrl: 'https://buscandoenelarmario.com/wp-content/uploads/2025/04/BARREL-LEG-JEANS-231224-GettyImages-1509951163.jpg',
+			source: 'Getty Images'
+		},
+		{
+			imageUrl: 'https://www.thefashionspot.com/wp-content/uploads/sites/11/gallery/paris-fashion-week-street-style-fall-2019/paris-str-a-rf19-5452.jpg',
+			source: 'The Fashion Spot'
+		},
+		{
+			imageUrl: 'https://parade.com/.image/ODowMDAwMDAwMDAxMzY0Njk1/street-style-paris-fashion-week-womenswear-spring-summer-2026-day-eight.jpg?profile=w2560&x=50&y=50',
+			source: 'Parade'
+		}
+	],
+	'butter yellow': [
+		{
+			imageUrl: 'https://cdn.cosmos.so/b453a654-adea-407e-924a-355972dd7756?format=webp&w=1200',
+			source: 'Cosmos'
+		},
+		{
+			imageUrl: 'https://celebmafia.com/wp-content/uploads/2022/01/grace-elizabeth-us-elle-february-2022-16.jpg',
+			source: 'Elle US'
+		},
+		{
+			imageUrl: 'https://media.sheerluxe.me/GiSoQTMEmABjzcbJmmAZVy5xzSc=/900x0/smart/https%3A%2F%2Fsheerluxe.me%2Fsites%2Fsheerluxe-me%2Ffiles%2Farticles%2F2025%2F03%2Ftove-dress.jpg?itok=xVAkDeM-',
+			source: 'SheerLuxe'
+		}
+	],
 };
 
 /** Pantone Color of the Year 2025, shown on the colors page for context. */
