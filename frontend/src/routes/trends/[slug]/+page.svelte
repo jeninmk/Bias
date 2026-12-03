@@ -12,6 +12,7 @@
 		formatPercent
 	} from '$lib/trends';
 	import type { CoverImage } from '$lib/types';
+	import ColorSwatch from '$lib/components/ColorSwatch.svelte';
 	import type { PageData } from './$types';
 
 	export let data: PageData;
@@ -56,12 +57,19 @@
 		<!-- Cover: curated photo first, then the article photo, then the
 		     color block, then a typographic block, so a cover always shows. -->
 		{#if cover}
-			<figure>
+			<figure class="relative">
 				<img
 					src={cover.imageUrl}
 					alt={cover.articleTitle ?? trend.canonicalAttribute}
 					class="aspect-[16/7] w-full rounded-xl object-cover shadow-sm"
 				/>
+				{#if trend.attributeType === 'color' && COLOR_HEX[trend.canonicalAttribute]}
+					<ColorSwatch
+						hex={COLOR_HEX[trend.canonicalAttribute]}
+						label={trend.canonicalAttribute}
+						size="detail"
+					/>
+				{/if}
 				<figcaption class="mt-2 text-xs text-stone-500">
 					Photo: {cover.source}
 					{#if cover.articleTitle && cover.articleUrl}
