@@ -61,6 +61,13 @@ VELOCITY_WINDOW_WEEKS = 8
 # How many trailing weeks count as "recent" for breadth, sentiment, authority.
 RECENT_WINDOW_WEEKS = 4
 
+# Minimum observations for a trend to appear in the ranked list. Below
+# this the score is driven by noise: a 1-observation trend can show
+# +200% velocity and outrank trends built on dozens of sightings, so
+# it stays out of the ranking (its observations stay in the DB and it
+# ranks normally once it clears the bar).
+MIN_OBSERVATIONS_TO_RANK = 10
+
 # Source categories that carry authority weight (early signals).
 AUTHORITY_CATEGORIES: list[str] = ["runway", "editorial", "color-authority"]
 
@@ -160,14 +167,38 @@ def latest_week_start(all_obs: list[Observation]) -> datetime:
     return datetime.fromtimestamp(latest, tz=timezone.utc)
 
 
-def score_trends(all_obs: list[Observation], as_of: datetime) -> list[ScoredTrend]:
-    """Score every trend in the dataset, ranked by Trend Score descending."""
+def score_trends(
+    all_obs: list[Observation],
+    as_of: datetime,
+    now: datetime | None = None,
+) -> list[ScoredTrend]:
+    """Score every trend in the dataset, ranked by Trend Score descending.
+
+    Velocity compares the latest COMPLETE week with the week before it.
+    The anchor is the freshest week present in the data, capped at the
+    last week that has fully elapsed (the week before the current
+    calendar week, UTC). Without the cap, a run early in a new week
+    compares that week's one-or-two days of data against a full prior
+    week, so every trend reads as -100% velocity and crashes to
+    "declining". ``now`` is injectable so tests can pin the calendar;
+    it defaults to the real current time.
+    """
     by_trend = _group_by_trend(all_obs)
 
-    # Anchor the weekly windows to the freshest week actually present in
-    # the data, so the "latest complete week" is never an empty future
-    # week (e.g. scoring on a Monday for a week that has not happened yet).
-    anchor_week = latest_week_start(all_obs)
+    # Minimum-evidence bar: trends with only a handful of sightings
+    # stay out of the ranking until they clear it.
+    by_trend = {
+        canonical: obs
+        for canonical, obs in by_trend.items()
+        if len(obs) >= MIN_OBSERVATIONS_TO_RANK
+    }
+
+    # Anchor the weekly windows to the freshest COMPLETE week present in
+    # the data, so the "latest" week is never a partial current week
+    # (e.g. scoring on a Monday for a week that has just begun).
+    now = now or datetime.now(timezone.utc)
+    last_complete_week = week_start(now) - timedelta(days=7)
+    anchor_week = min(latest_week_start(all_obs), last_complete_week)
 
     # First pass: recency-decayed totals, for the volume normalization.
     decayed_totals: dict[str, float] = {}
