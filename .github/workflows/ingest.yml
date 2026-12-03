@@ -1,6 +1,12 @@
 # Weekly editorial ingestion for Bias.
 # Calls the FastAPI backend's RSS ingestion endpoint. The backend URL
 # and the ingest key are GitHub Secrets — nothing secret is in this file.
+#
+# The backend runs on Render's free tier, which spins down after ~15 min
+# idle. A cold instance answers 502 at the gateway, so the workflow first
+# warms it up via /health (with retries) and then retries the ingest
+# POST on 502 as well — otherwise the 1:00am Sunday run would fail every
+# week while the instance is asleep.
 name: Ingest editorial trends
 
 on:
@@ -13,9 +19,14 @@ jobs:
   ingest:
     runs-on: ubuntu-latest
     steps:
+      - name: Warm up the backend
+        run: |
+          curl -fsS --retry 10 --retry-delay 30 --retry-all-errors \
+            "${{ secrets.BIAS_API_URL }}/health"
       - name: Trigger RSS ingestion
         run: |
-          curl -fsS -X POST "${{ secrets.BIAS_API_URL }}/api/ingest/rss" \
+          curl -fsS --retry 5 --retry-delay 30 --retry-all-errors \
+            -X POST "${{ secrets.BIAS_API_URL }}/api/ingest/rss" \
             -H "X-Ingest-Key: ${{ secrets.BIAS_INGEST_KEY }}" \
             -H "Content-Type: application/json" \
             -d '{}'
