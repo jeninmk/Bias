@@ -78,7 +78,17 @@ weekly volumes, because decay would distort the growth rate.
 
 **Velocity.** `growth = (thisWeek - lastWeek) / lastWeek`. A week with
 zero previous volume and positive current volume scores as +100%
-growth; two zero weeks score as 0%.
+growth; two zero weeks score as 0%. "This week" is the latest
+COMPLETE week: the weekly windows anchor to the freshest week in the
+data, capped at the last week that has fully elapsed, so a run early
+in a new week never compares a day or two of data against a full
+prior week.
+
+**Minimum evidence.** A trend needs at least 10 observations to
+appear in the ranked list. Below that the score is driven by noise:
+a 1-observation trend can show +200% velocity and outrank trends
+built on dozens of sightings. Its observations stay in the database
+and it ranks normally once it clears the bar.
 
 ## 5. Scoring (0–100)
 
