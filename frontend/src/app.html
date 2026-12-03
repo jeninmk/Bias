@@ -15,91 +15,79 @@
 		<style>
 			/* First-paint loader styles (see the #app-loading block in the
 			   body below). Plain CSS on purpose: it must paint before the
-			   app bundle and its stylesheet load. */
+			   app bundle and its stylesheet load. All gray. */
 			#app-loading {
-				background: #fff1f2;
-				border-bottom: 1px solid rgba(136, 19, 55, 0.2);
+				background: #fafaf9;
+				border-bottom: 1px solid #e7e5e4;
 			}
 			.app-loading-inner {
 				margin: 0 auto;
 				max-width: 72rem;
-				padding: 12px 24px;
+				padding: 16px 24px;
 				display: flex;
 				flex-direction: column;
 				align-items: center;
-				gap: 8px;
+				gap: 12px;
 			}
-			.app-loading-rail {
+			.app-loading-bar {
 				position: relative;
-				height: 40px;
 				width: 256px;
-			}
-			.app-loading-rail::before {
-				content: '';
-				position: absolute;
-				left: 0;
-				right: 0;
-				top: 6px;
-				height: 2px;
+				height: 4px;
 				border-radius: 9999px;
-				background: #d6d3d1;
+				background: #e7e5e4;
+				overflow: hidden;
 			}
-			.app-loading-dot {
+			.app-loading-fill {
 				position: absolute;
-				top: 3px;
-				width: 6px;
-				height: 6px;
+				top: 0;
+				bottom: 0;
+				left: -40%;
+				width: 40%;
 				border-radius: 9999px;
-				background: #a8a29e;
+				background: #78716c;
+				animation: app-loading-slide 1.6s linear infinite;
 			}
-			.app-loading-dot-left {
-				left: 0;
-			}
-			.app-loading-dot-right {
-				right: 0;
+			.app-loading-hanger-wrap {
+				display: flex;
+				justify-content: center;
 			}
 			.app-loading-hanger {
-				position: absolute;
-				left: 0;
-				top: 0;
-				width: 48px;
-				height: 36px;
-				color: #881337;
-				animation: app-loading-glide 2.6s ease-in-out infinite alternate;
+				margin-top: -6px;
+				color: #57534e;
+				transform-origin: 50% 0;
+				animation: app-loading-swing 2.4s ease-in-out infinite alternate;
 			}
 			.app-loading-hanger svg {
 				display: block;
-				width: 48px;
-				height: 36px;
-				transform-origin: 50% 6px;
-				animation: app-loading-swing 2.6s ease-in-out infinite alternate;
+				width: 96px;
+				height: 72px;
 			}
 			.app-loading-text {
 				margin: 0;
 				text-align: center;
 				font-family: ui-sans-serif, system-ui, sans-serif;
 				font-size: 14px;
-				color: #881337;
+				color: #57534e;
 			}
-			@keyframes app-loading-glide {
+			@keyframes app-loading-slide {
 				from {
-					transform: translateX(0);
+					left: -40%;
 				}
 				to {
-					transform: translateX(200px);
+					left: 100%;
 				}
 			}
 			@keyframes app-loading-swing {
 				from {
-					transform: rotate(-4deg);
+					transform: rotate(-3deg);
 				}
 				to {
-					transform: rotate(4deg);
+					transform: rotate(3deg);
 				}
 			}
 			@media (prefers-reduced-motion: reduce) {
-				.app-loading-hanger,
-				.app-loading-hanger svg {
+				.app-loading-fill,
+				.app-loading-hanger {
 					animation: none;
 				}
 			}
@@ -108,15 +96,15 @@
 	</head>
 	<body data-sveltekit-preload-data="hover">
 		<!-- First-paint loader: the app renders nothing until its first
-		     page load resolves, and that load waits on the backend, so
-		     without this the page sits blank white. This static block
-		     paints immediately and is removed by the layout once the
-		     app mounts. -->
+		     page load resolves, so without this the page sits blank white.
+		     This static block paints immediately and is removed by the
+		     layout once the app mounts. -->
 		<div id="app-loading" role="status" aria-live="polite">
 			<div class="app-loading-inner">
-				<div class="app-loading-rail">
-					<span class="app-loading-dot app-loading-dot-left"></span>
-					<span class="app-loading-dot app-loading-dot-right"></span>
+				<div class="app-loading-bar">
+					<div class="app-loading-fill"></div>
+				</div>
+				<div class="app-loading-hanger-wrap">
 					<div class="app-loading-hanger">
 						<svg
 							viewBox="0 0 48 36"
@@ -131,7 +119,7 @@
 						</svg>
 					</div>
 				</div>
-				<p class="app-loading-text">Rolling out the rack… hang tight while the backend wakes up.</p>
+				<p class="app-loading-text">Rolling out the rack…</p>
 			</div>
 		</div>
 		<div style="display: contents">%sveltekit.body%</div>
