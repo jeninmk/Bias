@@ -43,17 +43,34 @@ function toCamel(value: unknown): unknown {
 	return value;
 }
 
+/** The free Render backend spins down after ~15 minutes idle and can
+ * take up to a minute to wake up. Give a request 90 seconds before
+ * giving up, so a cold start still succeeds. A hung backend eventually
+ * shows the "backend not reachable" state instead of a blank page forever. */
+const FETCH_TIMEOUT_MS = 90_000;
+
 async function getJson<T>(path: string): Promise<ApiResult<T>> {
+	const controller = new AbortController();
+	const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 	try {
 		const res = await fetch(`${API_BASE}${path}`, {
-			headers: { Accept: 'application/json' }
+			headers: { Accept: 'application/json' },
+			signal: controller.signal
 		});
 		if (!res.ok) {
 			return { data: null, error: `Backend returned ${res.status} for ${path}` };
 		}
 		return { data: toCamel(await res.json()) as T, error: null };
-	} catch {
+	} catch (err) {
+		if (err instanceof DOMException && err.name === 'AbortError') {
+			return {
+				data: null,
+				error: `Backend not reachable at ${API_BASE} (request timed out after 90 seconds. The free backend may still be waking up, try reloading)`
+			};
+		}
 		return { data: null, error: `Backend not reachable at ${API_BASE}` };
+	} finally {
+		clearTimeout(timeout);
 	}
 }
 
