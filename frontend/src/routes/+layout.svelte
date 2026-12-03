@@ -1,15 +1,22 @@
 <script lang="ts">
 	import '../app.css';
+	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { navigating } from '$app/stores';
 	import RunwayLoader from '$lib/components/RunwayLoader.svelte';
 
+	// The static first-paint loader in app.html kept the page from
+	// sitting blank while the first load waited on the backend. The
+	// app has now rendered, so remove it.
+	onMount(() => {
+		document.getElementById('app-loading')?.remove();
+	});
+
 	// The pages load their data in the browser, and the free backend can
-	// take up to a minute to wake up, so the first load would otherwise
-	// sit blank. `$navigating` only covers client-side navigations, not
-	// the first load, so track that separately: the loader shows until
-	// the first navigation completes. afterNavigate fires for the
-	// initial load too.
+	// take up to a minute to wake up. The RunwayLoader below covers
+	// client-side navigations: `$navigating` only covers those, not
+	// the first load, so track that separately. afterNavigate fires for
+	// the initial load too.
 	let firstLoadDone = false;
 	afterNavigate(() => {
 		firstLoadDone = true;
