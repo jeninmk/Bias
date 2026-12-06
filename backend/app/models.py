@@ -134,3 +134,21 @@ class TrendImage(Base):
     article_url = Column(String, nullable=True)
     article_title = Column(String, nullable=True)
     captured_at = Column(DateTime(timezone=True), nullable=False)
+
+
+class CollectorToken(Base):
+    """One stored credential per collector, keyed by name.
+
+    Used by collectors whose OAuth refresh token rotates on every
+    refresh (Pinterest): the collector reads the stored refresh token,
+    exchanges it for a fresh access token and a new refresh token, and
+    saves the new refresh token here so the next run can use it.
+    Jojo sets the initial refresh token in Render; after the first
+    successful refresh the DB copy is the live one.
+    """
+
+    __tablename__ = "collector_tokens"
+
+    key = Column(String, primary_key=True)  # e.g. "pinterest_refresh_token"
+    value = Column(Text, nullable=False)
+    updated_at = Column(DateTime(timezone=True), nullable=False)

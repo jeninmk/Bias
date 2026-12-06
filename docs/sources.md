@@ -1,8 +1,9 @@
 # Source catalog
 
 What each source contributes, and how to get access. Honest version:
-**X, TikTok, and Pinterest APIs are gated; resale sites block
-scraping; WGSN and Heuritech are paid B2B.** That is why v1 runs on
+**X and TikTok APIs are gated; resale sites block scraping; WGSN
+and Heuritech are paid B2B. Pinterest is now live via the Trends
+API.** That is why v1 runs on
 curated seed data and manual entry, and why the collectors in
 `src/collectors/` are stubs with access notes instead of live
 integrations.
@@ -16,7 +17,7 @@ now), **gated** (needs application/approval), **paid** (subscription),
 | 1 | TikTok | tiktok | Trending hashtags, captions, comments; keywords, colors, patterns; engagement velocity | TikTok Research API (gated application) | gated |
 | 2 | X / Twitter | twitter | Hashtags, mentions, quote posts; sentiment around runway looks | X API v2 (paid Basic tier) | gated |
 | 3 | Instagram | instagram | Reels, hashtags, influencer posts | Instagram Graph API (approved app) | gated |
-| 4 | Pinterest | pinterest | Popular pins, board saves, Pinterest Trends search terms | Pinterest API v5 (approved app); Trends has no bulk API | gated |
+| 4 | Pinterest | pinterest | Pinterest Trends search terms: weekly search-volume index per keyword, used as a per-term heat index | Pinterest API v5 Trends endpoint (`GET /v5/trends/keywords/{region}/top/{trend_type}`), scope `user_accounts:read`; Trial access is enough (2 trends calls + 1 token refresh per run, far under 1,000/day) | live (Pinterest) |
 | 5 | Resale demand: Depop, ThredUp, Vinted, Poshmark, eBay, Grailed | resale | Search keywords, listing counts, sold prices, sell-through velocity — the demand signal people put money behind | eBay Browse API (approved app); Depop/ThredUp/Vinted block scraping | manual + eBay |
 | 6 | Runway: Vogue Runway, NY/London/Milan/Paris fashion weeks | runway | Look counts per attribute — the earliest authority signal | Public pages; Tagwalk (licensed) | manual |
 | 7 | Editorial: Vogue, ELLE, Harper's Bazaar, BoF, WWD, Hypebeast, Highsnobiety, The Cut, Who What Wear | editorial | Article frequency and framing — the mainstreaming signal | RSS feeds (free) | rss |
@@ -54,11 +55,29 @@ now), **gated** (needs application/approval), **paid** (subscription),
    Google rate-limits the widgetdata endpoint for datacenter IPs,
    and Render runs on cloud IPs, so the first live run confirms
    whether Render's IPs get through.
-4. **Reddit RSS** - free per-subreddit feeds for
+4. **Pinterest Trends API v5** - free, Trial access is enough. Calls
+   `GET /v5/trends/keywords/US/top/{trend_type}` for the `growing`
+   and `monthly` trend types (2 calls per run), filters the returned
+   keywords against the synonym map, and turns each keyword's weekly
+   `time_series` (0-100 index) into one observation per (canonical,
+   week) with volume as a per-term heat index (weekly index divided
+   by the keyword's own hottest weekly index in the last 28 days).
+   Implemented: `backend/app/collectors/pinterest.py` plus
+   `POST /api/ingest/pinterest`. Auth is OAuth 2.0 Authorization
+   Code with a rotating refresh token: Jojo creates a Pinterest
+   developer app, requests the `user_accounts:read` scope, does a
+   one-time OAuth authorisation to get a refresh token, and sets
+   `PINTEREST_APP_ID`, `PINTEREST_APP_SECRET` and
+   `PINTEREST_REFRESH_TOKEN` in Render. The collector refreshes the
+   token on every run and persists the rotated refresh token in the
+   `collector_tokens` DB table, so it stays authorised after the
+   first run. Pin search endpoints are NOT used: they cannot search
+   public Pinterest by keyword.
+5. **Reddit RSS** - free per-subreddit feeds for
    r/femalefashionadvice, r/streetwear, r/fashion.
-5. **eBay Browse API** - the one automatable resale source. Sold
+6. **eBay Browse API** - the one automatable resale source. Sold
    listings give real price and sell-through data.
-6. **Manual entry habit** - until the gated APIs (TikTok Research,
+7. **Manual entry habit** - until the gated APIs (TikTok Research,
    X, Pinterest, Instagram) approve access, a weekly 30-minute pass
    over TikTok trends, Depop/Vinted search, and Pinterest Trends,
    logged into the seed file, keeps the data fresh.

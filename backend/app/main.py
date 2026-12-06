@@ -14,6 +14,8 @@ Endpoints:
     POST /api/ingest/google-trends
                                run the Google Trends collector
                                (header ``X-Ingest-Key``, see README)
+    POST /api/ingest/pinterest run the Pinterest collector
+                               (header ``X-Ingest-Key``, see README)
 
 If the DB is empty, /api/trends returns an empty list with a clear
 message, not an error.
@@ -32,6 +34,7 @@ from sqlalchemy.orm import Session
 
 from . import config
 from .collectors.google_trends import GoogleTrendsCollector
+from .collectors.pinterest import PinterestCollector
 from .collectors.rss import RSSCollector
 from .collectors.youtube import YouTubeCollector
 from .db import get_db, init_db
@@ -495,4 +498,36 @@ def ingest_google_trends(
         observations_added=result["observations_added"],
         status=result["status"],
         message=f"Google Trends ingest complete: {result['observations_added']} observations added.",
+    )
+
+
+@app.post("/api/ingest/pinterest", response_model=IngestOut)
+@limiter.limit("10 per minute")
+def ingest_pinterest(
+    request: Request,
+    x_ingest_key: str | None = Header(default=None, alias="X-Ingest-Key"),
+    db: Session = Depends(get_db),
+):
+    """Run the Pinterest collector.
+
+    Protected by a shared secret: send header ``X-Ingest-Key`` with the
+    ``INGEST_KEY`` env value. GitHub Actions calls this endpoint on a
+    schedule to keep the visual-discovery signal fresh.
+    """
+    if not config.INGEST_KEY:
+        raise HTTPException(
+            status_code=503,
+            detail="ingestion is not configured: set the INGEST_KEY environment variable",
+        )
+    if x_ingest_key != config.INGEST_KEY:
+        raise HTTPException(status_code=401, detail="invalid or missing X-Ingest-Key")
+    try:
+        result = PinterestCollector().run_ingest(db)
+    except Exception as exc:  # noqa: BLE001 - surface collector failures as 502
+        raise HTTPException(status_code=502, detail=f"Pinterest ingest failed: {exc}") from exc
+    return IngestOut(
+        source=result["source"],
+        observations_added=result["observations_added"],
+        status=result["status"],
+        message=f"Pinterest ingest complete: {result['observations_added']} observations added.",
     )
