@@ -28,28 +28,28 @@ jobs:
       - name: Trigger RSS ingestion
         run: |
           curl -fsS --retry 5 --retry-delay 30 --retry-all-errors \
-          -X POST "${{ secrets.BIAS_API_URL }}/api/ingest/rss" \
-          -H "X-Ingest-Key: ${{ secrets.BIAS_INGEST_KEY }}" \
-          -H "Content-Type: application/json" \
-          -d '{}'
+            -X POST "${{ secrets.BIAS_API_URL }}/api/ingest/rss" \
+            -H "X-Ingest-Key: ${{ secrets.BIAS_INGEST_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{}'
       - name: Trigger YouTube ingestion
         run: |
           curl -fsS --retry 5 --retry-delay 30 --retry-all-errors \
-          -X POST "${{ secrets.BIAS_API_URL }}/api/ingest/youtube" \
-          -H "X-Ingest-Key: ${{ secrets.BIAS_INGEST_KEY }}" \
-          -H "Content-Type: application/json" \
-          -d '{}'
+            -X POST "${{ secrets.BIAS_API_URL }}/api/ingest/youtube" \
+            -H "X-Ingest-Key: ${{ secrets.BIAS_INGEST_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{}'
       - name: Trigger Google Trends ingestion
         run: |
           curl -fsS --retry 5 --retry-delay 30 --retry-all-errors \
-          -X POST "${{ secrets.BIAS_API_URL }}/api/ingest/google-trends" \
-          -H "X-Ingest-Key: ${{ secrets.BIAS_INGEST_KEY }}" \
-          -H "Content-Type: application/json" \
-          -d '{}'
+            -X POST "${{ secrets.BIAS_API_URL }}/api/ingest/google-trends" \
+            -H "X-Ingest-Key: ${{ secrets.BIAS_INGEST_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{}'
       - name: Trigger Pinterest ingestion
         run: |
           curl -fsS --retry 5 --retry-delay 30 --retry-all-errors \
-          -X POST "${{ secrets.BIAS_API_URL }}/api/ingest/pinterest" \
-          -H "X-Ingest-Key: ${{ secrets.BIAS_INGEST_KEY }}" \
-          -H "Content-Type: application/json" \
-          -d '{}'
+            -X POST "${{ secrets.BIAS_API_URL }}/api/ingest/pinterest" \
+            -H "X-Ingest-Key: ${{ secrets.BIAS_INGEST_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{}'
