@@ -8,6 +8,7 @@
 # POST on 502 as well — otherwise the 1:00am Sunday run would fail every
 # week while the instance is asleep.
 name: Ingest editorial trends
+
 on:
   schedule:
     # Sundays 06:00 UTC
@@ -15,6 +16,7 @@ on:
     # Wednesdays 06:00 UTC — second run each week so recent data stays fresh
     - cron: "0 6 * * 3"
   workflow_dispatch:
+
 jobs:
   ingest:
     runs-on: ubuntu-latest
