@@ -1,7 +1,8 @@
-"""Collectors package: editorial RSS (working), YouTube (working), eBay (stub)."""
+"""Collectors package: editorial RSS (working), YouTube (working), Google Trends (working), eBay (stub)."""
 
 from .base import Collector, persist_observations
 from .ebay import EbayCollector
+from .google_trends import GoogleTrendsCollector
 from .rss import RSSCollector, run_ingest
 from .youtube import YouTubeCollector
 
@@ -11,5 +12,6 @@ __all__ = [
     "RSSCollector",
     "run_ingest",
     "YouTubeCollector",
+    "GoogleTrendsCollector",
     "EbayCollector",
 ]
