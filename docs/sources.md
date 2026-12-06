@@ -21,7 +21,7 @@ now), **gated** (needs application/approval), **paid** (subscription),
 | 6 | Runway: Vogue Runway, NY/London/Milan/Paris fashion weeks | runway | Look counts per attribute — the earliest authority signal | Public pages; Tagwalk (licensed) | manual |
 | 7 | Editorial: Vogue, ELLE, Harper's Bazaar, BoF, WWD, Hypebeast, Highsnobiety, The Cut, Who What Wear | editorial | Article frequency and framing — the mainstreaming signal | RSS feeds (free) | rss |
 | 8 | Color authority: Pantone Color of the Year, Pantone Fashion Color Trend Report, WGSN | color-authority | Seasonal palettes; strongest early signal for colors | Pantone public reports; WGSN paid subscription | manual |
-| 9 | Search: Google Trends, Pinterest Trends | search | Keyword interest over time — intent that precedes buying | No official API; pytrends is unofficial | manual |
+| 9 | Search: Google Trends, Pinterest Trends | search | Keyword interest over time, intent that precedes buying | No official API; collector calls the Trends website endpoints directly (no pytrends) | live (Google Trends) |
 | 10 | Retail new-in: Zara, H&M, ASOS, SSENSE, Net-a-Porter, Shopbop | retail | New-arrival attributes and sell-out speed — commercial confirmation | No public API; scraping against ToS | manual |
 | 11 | Lyst Index | lyst | Quarterly hottest brands and products | Public quarterly report | manual |
 | 12 | Celebrity and street style | celebrity | Red carpet and street-style sightings | No public API | manual |
@@ -43,11 +43,22 @@ now), **gated** (needs application/approval), **paid** (subscription),
    plus `POST /api/ingest/youtube`. One search per tracked keyword
    (25 searches, about 2,500 quota units per run) plus a batched
    `videos.list` call for view counts (1 unit per call).
-3. **Reddit RSS** — free per-subreddit feeds for
+3. **Google Trends** - free, no key. Calls the Trends website
+   endpoints directly (explore, then widgetdata multiline) with the
+   standard library only; no pytrends (archived, unmaintained).
+   Implemented: `backend/app/collectors/google_trends.py` plus
+   `POST /api/ingest/google-trends`. Five keywords per explore
+   request (10 API calls per run), daily points bucketed by week,
+   volume is a per-term heat index (weekly average divided by the
+   keyword's own hottest weekly average). Note the live risk:
+   Google rate-limits the widgetdata endpoint for datacenter IPs,
+   and Render runs on cloud IPs, so the first live run confirms
+   whether Render's IPs get through.
+4. **Reddit RSS** - free per-subreddit feeds for
    r/femalefashionadvice, r/streetwear, r/fashion.
-4. **eBay Browse API** — the one automatable resale source. Sold
+5. **eBay Browse API** - the one automatable resale source. Sold
    listings give real price and sell-through data.
-5. **Manual entry habit** — until the gated APIs (TikTok Research,
+6. **Manual entry habit** - until the gated APIs (TikTok Research,
    X, Pinterest, Instagram) approve access, a weekly 30-minute pass
    over TikTok trends, Depop/Vinted search, and Pinterest Trends,
    logged into the seed file, keeps the data fresh.
