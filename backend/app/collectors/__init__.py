@@ -1,4 +1,4 @@
-"""Collectors package: editorial RSS (working), YouTube and eBay (stubs)."""
+"""Collectors package: editorial RSS (working), YouTube (working), eBay (stub)."""
 
 from .base import Collector, persist_observations
 from .ebay import EbayCollector
