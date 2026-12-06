@@ -7,7 +7,6 @@
 # warms it up via /health (with retries) and then retries the ingest
 # POST on 502 as well — otherwise the 1:00am Sunday run would fail every
 # week while the instance is asleep.
-
 name: Ingest editorial trends
 
 on:
