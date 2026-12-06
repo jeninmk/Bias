@@ -27,7 +27,7 @@ now), **gated** (needs application/approval), **paid** (subscription),
 | 12 | Celebrity and street style | celebrity | Red carpet and street-style sightings | No public API | manual |
 | 13 | Reddit: r/femalefashionadvice, r/streetwear, r/fashion | reddit | Discussion volume and sentiment; enthusiast early adoption | Reddit API free tier (rate-limited); subreddit RSS | rss |
 | 14 | Music and festival culture | music | Festival outfits, music-video styling; a trend accelerant | No public API | manual |
-| 15 | YouTube | youtube | Hauls, trend roundups, try-ons; view counts | YouTube Data API v3 (free tier, quota-limited) | gated |
+| 15 | YouTube | youtube | Hauls, trend roundups, try-ons; view counts | YouTube Data API v3 (free tier, quota-limited) | live (YouTube) |
 | 16 | E-commerce search: ShopStyle, Lyst | ecommerce-search | Shopping-intent search terms, one step from purchase | No public API | manual |
 | 17 | Trend services: Tagwalk, Heuritech | trend-service | Runway search data; AI-tagged attributes in social photos | Paid B2B subscriptions | paid |
 
@@ -38,7 +38,11 @@ now), **gated** (needs application/approval), **paid** (subscription),
    What Wear, matched against the synonym map. This alone gives the
    engine a live mainstreaming signal.
 2. **YouTube Data API v3** — free tier, one API key. Search a fixed
-   keyword list weekly for hauls and trend videos.
+   keyword list weekly for hauls and trend videos; view counts become
+   volume (log-scaled). Implemented: `backend/app/collectors/youtube.py`
+   plus `POST /api/ingest/youtube`. One search per tracked keyword
+   (25 searches, about 2,500 quota units per run) plus a batched
+   `videos.list` call for view counts (1 unit per call).
 3. **Reddit RSS** — free per-subreddit feeds for
    r/femalefashionadvice, r/streetwear, r/fashion.
 4. **eBay Browse API** — the one automatable resale source. Sold

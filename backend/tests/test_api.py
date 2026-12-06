@@ -197,7 +197,7 @@ def test_rss_matcher():
     assert match_attributes("Nothing relevant here at all") == {}
 
 
-def test_youtube_stub_requires_key(monkeypatch):
+def test_youtube_requires_key(monkeypatch):
     monkeypatch.delenv("YOUTUBE_API_KEY", raising=False)
     with pytest.raises(RuntimeError, match="YOUTUBE_API_KEY"):
         YouTubeCollector(api_key="").collect()
