@@ -382,6 +382,153 @@ export const CURATED_COVERS: Record<string, CuratedCover[]> = {
 	],
 };
 
+/** Reader-facing sourcing language for the homepage annotations. These
+ * are search suggestions for finding the look, not claims about the
+ * exact item in a photograph. */
+export interface SearchSuggestion {
+	prompt: string;
+	keyword: string;
+	note: string;
+}
+
+export const SEARCH_SUGGESTIONS: Record<string, SearchSuggestion> = {
+	oxblood: {
+		prompt: 'Want to wear the trend?',
+		keyword: 'oxblood leather bag',
+		note: 'Deep red is moving from accent to anchor piece.'
+	},
+	'leopard print': {
+		prompt: 'Where to source the look?',
+		keyword: 'leopard opera coat',
+		note: 'Leopard reads polished when the silhouette stays long and clean.'
+	},
+	sheer: {
+		prompt: 'Love the texture?',
+		keyword: 'sheer layered skirt',
+		note: 'Sheer layers soften a darker palette without losing drama.'
+	},
+	'chocolate brown': {
+		prompt: 'Want the softer neutral?',
+		keyword: 'chocolate brown suede jacket',
+		note: 'Brown is taking the place black usually holds.'
+	},
+	plaid: {
+		prompt: 'Where to source the look?',
+		keyword: 'brown plaid wool coat',
+		note: 'Plaid works best when the rest of the outfit stays quiet.'
+	},
+	'polka dots': {
+		prompt: 'Want to try the print?',
+		keyword: 'black and white polka dot dress',
+		note: 'The classic print is returning with a sharper silhouette.'
+	},
+	'oversized blazer': {
+		prompt: 'Want the borrowed shape?',
+		keyword: 'oversized charcoal blazer',
+		note: 'Structure comes from the shoulder, ease from everything else.'
+	},
+	'ballet flats': {
+		prompt: 'Where to source the look?',
+		keyword: 'satin ballet flats bow',
+		note: 'The flat is delicate, but the styling around it is not.'
+	},
+	'barrel jeans': {
+		prompt: 'Want the new denim shape?',
+		keyword: 'barrel leg jeans',
+		note: 'Volume through the leg, cropped enough to show the shoe.'
+	},
+	'butter yellow': {
+		prompt: 'Want the soft color hit?',
+		keyword: 'butter yellow satin dress',
+		note: 'Pale yellow is replacing cream as the gentle neutral.'
+	},
+	'moto jacket': {
+		prompt: 'Where to source the look?',
+		keyword: 'vintage leather moto jacket',
+		note: 'Worn-in leather keeps the outfit from feeling too polished.'
+	},
+	'eclectic maximalist': {
+		prompt: 'Want more is more?',
+		keyword: 'eclectic maximalist outfit',
+		note: 'Pattern, texture, and color are layered on purpose.'
+	},
+	denim: {
+		prompt: 'Want the full denim look?',
+		keyword: 'dark denim matching set',
+		note: 'Denim is being styled as a complete outfit again.'
+	},
+	lace: {
+		prompt: 'Love the texture?',
+		keyword: 'lace layering top',
+		note: 'Lace is showing up as a layer, not only a dress fabric.'
+	},
+	stripes: {
+		prompt: 'Where to source the look?',
+		keyword: 'striped oversized shirt',
+		note: 'A stripe gives a simple outfit its graphic line.'
+	},
+	navy: {
+		prompt: 'Want the quieter dark?',
+		keyword: 'navy wool coat',
+		note: 'Navy softens tailoring without losing authority.'
+	},
+	'quiet luxury': {
+		prompt: 'Want the understated version?',
+		keyword: 'quiet luxury cashmere coat',
+		note: 'The signal is fabric and fit, not a visible logo.'
+	},
+	'forest green': {
+		prompt: 'Want the deep color?',
+		keyword: 'forest green velvet dress',
+		note: 'Forest green carries the richness of black with more warmth.'
+	},
+	gingham: {
+		prompt: 'Want to try the print?',
+		keyword: 'gingham midi dress',
+		note: 'Gingham is moving away from sweet and toward graphic.'
+	},
+	'maxi skirt': {
+		prompt: 'Where to source the look?',
+		keyword: 'satin maxi skirt',
+		note: 'The long skirt is doing the work of a dress.'
+	},
+	'pencil skirt': {
+		prompt: 'Want the sharper silhouette?',
+		keyword: 'black pencil skirt outfit',
+		note: 'The narrow skirt is back with softer tops.'
+	},
+	balletcore: {
+		prompt: 'Want the ballet reference?',
+		keyword: 'balletcore wrap top',
+		note: 'Wrap shapes and satin details carry the look.'
+	},
+	'office siren': {
+		prompt: 'Where to source the look?',
+		keyword: 'office siren outfit',
+		note: 'Tailoring gets a narrower, more deliberate edge.'
+	},
+	'zebra print': {
+		prompt: 'Want the graphic print?',
+		keyword: 'zebra print coat',
+		note: 'Zebra is the sharper alternative to leopard.'
+	},
+	'coastal grandmother': {
+		prompt: 'Want the relaxed version?',
+		keyword: 'linen coastal outfit',
+		note: 'Linen, knits, and easy neutrals define the look.'
+	}
+};
+
+export function searchSuggestionFor(canonicalAttribute: string): SearchSuggestion {
+	return (
+		SEARCH_SUGGESTIONS[canonicalAttribute] ?? {
+			prompt: 'Want to wear the trend?',
+			keyword: `${canonicalAttribute} outfit`,
+			note: 'Start with the trend name, then narrow by silhouette and fabric.'
+		}
+	);
+}
+
 /** Pantone Color of the Year 2025, shown on the colors page for context. */
 export const PANTONE_COTY_2025 = {
 	name: 'Mocha Mousse',

@@ -3,8 +3,10 @@
 		CATEGORY_LABELS,
 		COLOR_HEX,
 		CURATED_COVERS,
+		STAGE_LABELS,
 		bandForScore,
 		formatPercent,
+		searchSuggestionFor,
 		slugify
 	} from '$lib/trends';
 	import type { CoverImage, ScoredTrend } from '$lib/types';
@@ -16,10 +18,6 @@
 
 	$: band = bandForScore(trend.score.trendScore);
 	$: curated = CURATED_COVERS[trend.canonicalAttribute] ?? [];
-	// Curated photos first (2 to 3 per trend, each from a different
-	// source), then the single automatic article photo, then nothing.
-	// The photos are portrait editorial shots, so they display in
-	// portrait 3:4 slots instead of a wide banner that would crop them.
 	let photos: CoverImage[] = [];
 	$: photos =
 		curated.length > 0
@@ -44,110 +42,315 @@
 				: staying && staying.weeksInTop10 > 0
 					? `${staying.weeksInTop10} ${staying.weeksInTop10 === 1 ? 'week' : 'weeks'} in the Top 10`
 					: null;
+	$: suggestion = searchSuggestionFor(trend.canonicalAttribute);
 </script>
 
-<a
-	href="/trends/{slugify(trend.canonicalAttribute)}"
-	class="group block overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition hover:border-rose-900"
->
-	<div class="relative">
+<a href="/trends/{slugify(trend.canonicalAttribute)}" class="trend-card group block">
+	<div class="cluster" class:featured>
 		{#if photos.length > 0}
-			{#if featured && photos.length > 1}
-				<!-- Featured trend: the photos side by side in portrait
-				     slots, so none of them is cropped into a wide banner. -->
-				<div class="grid gap-3 {photos.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}">
-					{#each photos as photo, i (photo.imageUrl)}
-						<div class="relative">
-							<img
-								src={photo.imageUrl}
-								alt={photo.articleTitle ?? trend.canonicalAttribute}
-								loading="lazy"
-								class="aspect-[3/4] w-full object-cover"
-							/>
-							<span
-								class="absolute bottom-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-medium text-stone-600"
-							>
-								Photo: {photo.source}
-							</span>
-							{#if i === 0 && isColor && hex}
-								<ColorSwatch {hex} label={trend.canonicalAttribute} />
-							{/if}
-						</div>
-					{/each}
-				</div>
-			{:else}
+			<img
+				src={photos[0].imageUrl}
+				alt={photos[0].articleTitle ?? trend.canonicalAttribute}
+				loading="lazy"
+				class="photo photo-main"
+			/>
+			{#if photos[1]}
 				<img
-					src={photos[0].imageUrl}
-					alt={photos[0].articleTitle ?? trend.canonicalAttribute}
+					src={photos[1].imageUrl}
+					alt=""
 					loading="lazy"
-					class={featured
-						? 'aspect-[16/9] w-full object-cover'
-						: 'aspect-[3/4] w-full object-cover'}
+					class="photo photo-second"
 				/>
-				<span
-					class="absolute bottom-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-medium text-stone-600"
-				>
-					Photo: {photos[0].source}
-				</span>
-				{#if isColor && hex}
-					<ColorSwatch {hex} label={trend.canonicalAttribute} />
-				{/if}
+			{/if}
+			{#if photos[2]}
+				<img src={photos[2].imageUrl} alt="" loading="lazy" class="photo photo-third" />
+			{/if}
+			<span class="photo-credit">Photo: {photos[0].source}</span>
+			{#if isColor && hex}
+				<ColorSwatch {hex} label={trend.canonicalAttribute} />
 			{/if}
 		{:else if isColor && hex}
-			<div
-				class={featured ? 'aspect-[16/9] w-full' : 'aspect-[3/4] w-full'}
-				style="background-color: {hex}"
-			></div>
+			<div class="photo photo-main" style="background-color: {hex}"></div>
 		{:else}
-			<div
-				class="{featured
-					? 'aspect-[16/9]'
-					: 'aspect-[3/4]'} flex w-full flex-col justify-end bg-stone-200 p-4"
-			>
-				<p class="text-xs font-semibold uppercase tracking-widest text-stone-500">
-					{trend.attributeType}
-				</p>
-				<p
-					class="{featured
-						? 'text-5xl'
-						: 'text-3xl'} font-black capitalize leading-none tracking-tight text-stone-800"
-				>
-					{trend.canonicalAttribute}
-				</p>
+			<div class="photo photo-main typographic">
+				<p>{trend.attributeType}</p>
+				<strong>{trend.canonicalAttribute}</strong>
 			</div>
 		{/if}
-		<span
-			class="absolute left-2 top-2 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-bold text-stone-700"
-		>
-			#{rank}
+
+		<span class="rank">No. {String(rank).padStart(2, '0')}</span>
+		<span class="score-stamp">
+			<strong>{trend.score.trendScore}</strong>
+			<small>{band.label}</small>
 		</span>
 	</div>
-	<div class="p-4">
-		<div class="flex items-baseline justify-between gap-2">
-			<h3 class="font-bold capitalize group-hover:text-rose-900 group-hover:underline {featured ? 'text-2xl' : 'text-lg'}">
-				{trend.canonicalAttribute}
-			</h3>
-			<span class="shrink-0 text-2xl font-black text-rose-900">{trend.score.trendScore}</span>
+
+	<div class="card-copy">
+		<div class="title-row">
+			<h3>{trend.canonicalAttribute}</h3>
+			<span>{STAGE_LABELS[trend.stage]}</span>
 		</div>
-		<div class="mt-2 flex flex-wrap items-center gap-2">
-			<span class="rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 {band.style}">
-				{band.label}
-			</span>
-			{#if streakLine}
-				<span class="text-xs font-medium text-stone-500">{streakLine}</span>
-			{/if}
-		</div>
-		<p class="mt-2 text-xs leading-relaxed text-stone-500">
+		{#if streakLine}
+			<p class="streak">{streakLine}</p>
+		{/if}
+		<p class="evidence">
 			{#if seenIn.length}
 				Seen in {seenIn.join(', ')}
 			{/if}
 			{#if trend.velocityRate !== 0}
 				{' · '}
-				<span class="font-semibold {trend.velocityRate >= 0 ? 'text-emerald-700' : 'text-rose-700'}">
+				<strong class:up={trend.velocityRate >= 0} class:down={trend.velocityRate < 0}>
 					{formatPercent(trend.velocityRate)}
-				</span>
+				</strong>
 				week over week
 			{/if}
 		</p>
+		<div class="sourcing">
+			<strong>{suggestion.prompt}</strong>
+			<span>Try searching <em>{suggestion.keyword}</em></span>
+		</div>
 	</div>
 </a>
+
+<style>
+	.trend-card {
+		--serif: 'Bodoni Moda', Didot, Georgia, serif;
+		--mono: 'Space Mono', ui-monospace, monospace;
+		color: #1c1917;
+	}
+
+	.cluster {
+		position: relative;
+		aspect-ratio: 4 / 5;
+		overflow: visible;
+	}
+
+	.cluster.featured {
+		aspect-ratio: 16 / 10;
+	}
+
+	.photo {
+		position: absolute;
+		object-fit: cover;
+		border: 5px solid #fff;
+		background: #e7e5e4;
+		box-shadow: 0 12px 28px rgba(28, 25, 23, 0.16);
+		transition: transform 220ms ease;
+	}
+
+	.photo-main {
+		left: 0;
+		top: 0;
+		width: 78%;
+		height: 92%;
+		transform: rotate(-1deg);
+	}
+
+	.photo-second {
+		right: 0;
+		bottom: 0;
+		width: 48%;
+		height: 58%;
+		transform: rotate(3deg);
+		z-index: 2;
+	}
+
+	.photo-third {
+		right: 4%;
+		top: 4%;
+		width: 34%;
+		height: 42%;
+		transform: rotate(-3deg);
+		z-index: 1;
+	}
+
+	.trend-card:hover .photo-main {
+		transform: rotate(0deg) translateY(-3px);
+	}
+
+	.trend-card:hover .photo-second {
+		transform: rotate(1deg) translateY(-3px);
+	}
+
+	.photo-credit {
+		position: absolute;
+		z-index: 4;
+		left: 0.5rem;
+		bottom: 0.75rem;
+		background: rgba(255, 255, 255, 0.94);
+		padding: 0.2rem 0.45rem;
+		font-family: var(--mono);
+		font-size: 0.62rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: #57534e;
+	}
+
+	.rank {
+		position: absolute;
+		z-index: 5;
+		left: -0.25rem;
+		top: -0.75rem;
+		background: #fff;
+		border: 1px solid #1c1917;
+		box-shadow: 4px 4px 0 #4a0e0e;
+		padding: 0.35rem 0.55rem;
+		font-family: var(--mono);
+		font-size: 0.68rem;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.score-stamp {
+		position: absolute;
+		z-index: 5;
+		right: 0.25rem;
+		top: 42%;
+		width: 4.6rem;
+		height: 4.6rem;
+		border: 3px solid #b51f24;
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.94);
+		color: #b51f24;
+		display: grid;
+		place-content: center;
+		text-align: center;
+		transform: rotate(8deg);
+	}
+
+	.score-stamp strong {
+		font-family: var(--serif);
+		font-size: 1.65rem;
+		line-height: 0.85;
+	}
+
+	.score-stamp small {
+		font-family: var(--mono);
+		font-size: 0.52rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.typographic {
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		padding: 1rem;
+		background: #e7e5e4;
+	}
+
+	.typographic p {
+		font-family: var(--mono);
+		font-size: 0.68rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: #78716c;
+	}
+
+	.typographic strong {
+		font-family: var(--serif);
+		font-size: 2.4rem;
+		line-height: 0.9;
+		text-transform: capitalize;
+	}
+
+	.card-copy {
+		padding: 1rem 0.25rem 0;
+	}
+
+	.title-row {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		border-top: 2px solid #1c1917;
+		padding-top: 0.75rem;
+	}
+
+	.title-row h3 {
+		margin: 0;
+		font-family: var(--serif);
+		font-size: 2rem;
+		line-height: 0.95;
+		font-weight: 600;
+		text-transform: capitalize;
+	}
+
+	.trend-card:hover h3 {
+		color: #b51f24;
+		text-decoration: underline;
+		text-underline-offset: 0.2rem;
+	}
+
+	.title-row span,
+	.streak {
+		font-family: var(--mono);
+		font-size: 0.68rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.title-row span {
+		color: #b51f24;
+	}
+
+	.streak {
+		margin: 0.55rem 0 0;
+		color: #57534e;
+	}
+
+	.evidence {
+		margin: 0.55rem 0 0;
+		font-size: 0.82rem;
+		line-height: 1.5;
+		color: #78716c;
+	}
+
+	.evidence .up {
+		color: #047857;
+	}
+
+	.evidence .down {
+		color: #b51f24;
+	}
+
+	.sourcing {
+		margin-top: 0.85rem;
+		border-left: 3px solid #b51f24;
+		background: #fff;
+		padding: 0.7rem 0.8rem;
+	}
+
+	.sourcing strong {
+		display: block;
+		font-family: var(--serif);
+		font-size: 1.12rem;
+		line-height: 1.05;
+	}
+
+	.sourcing span {
+		display: block;
+		margin-top: 0.3rem;
+		font-family: var(--mono);
+		font-size: 0.68rem;
+		line-height: 1.45;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: #57534e;
+	}
+
+	.sourcing em {
+		color: #b51f24;
+		font-style: normal;
+		font-weight: 700;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.photo {
+			transition: none;
+		}
+	}
+</style>
