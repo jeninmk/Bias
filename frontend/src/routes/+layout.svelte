@@ -21,6 +21,14 @@
 	afterNavigate(() => {
 		firstLoadDone = true;
 	});
+
+	// Returning home from another page gets the "Back to the rack"
+	// loader. First loads and other navigations roll the rack out.
+	let loaderVariant: 'rolling' | 'back' = 'rolling';
+	$: loaderVariant =
+		$navigating?.to?.url.pathname === '/' && $navigating?.from?.url.pathname !== '/'
+			? 'back'
+			: 'rolling';
 </script>
 
 <div class="min-h-screen bg-stone-50 text-stone-900 antialiased">
@@ -41,11 +49,7 @@
 	</header>
 
 	{#if $navigating || !firstLoadDone}
-		<div class="border-b border-stone-200 bg-stone-50">
-			<div class="mx-auto max-w-6xl px-6">
-				<RunwayLoader />
-			</div>
-		</div>
+		<RunwayLoader variant={loaderVariant} />
 	{/if}
 
 	<main class="mx-auto min-h-screen max-w-6xl px-6 py-8">
