@@ -56,8 +56,8 @@
 				: null;
 </script>
 
-<div class="space-y-10">
-	<a href="/" class="text-sm font-medium text-stone-500 hover:text-rose-900">Back to the rack</a>
+<div class="trend-report space-y-10">
+	<a href="/" class="back-link">Back to the rack</a>
 
 	{#if data.error}
 		<BackendError message={data.error} apiBase={data.apiBase} />
@@ -84,7 +84,7 @@
 							alt={photo.articleTitle ?? trend.canonicalAttribute}
 							class="{photos.length === 1
 								? 'aspect-[16/9]'
-								: 'aspect-[3/4]'} w-full rounded-xl object-cover shadow-sm"
+								: 'aspect-[3/4]'} cover-photo w-full object-cover"
 						/>
 						{#if i === 0 && trend.attributeType === 'color' && COLOR_HEX[trend.canonicalAttribute]}
 							<ColorSwatch
@@ -93,7 +93,7 @@
 								size="detail"
 							/>
 						{/if}
-						<figcaption class="mt-2 text-xs text-stone-500">
+						<figcaption class="photo-credit mt-2">
 							Photo: {photo.source}
 							{#if photo.articleTitle && photo.articleUrl}
 								{' · '}
@@ -112,13 +112,13 @@
 			</div>
 		{:else if trend.attributeType === 'color' && COLOR_HEX[trend.canonicalAttribute]}
 			<div
-				class="aspect-[16/9] w-full rounded-xl shadow-sm"
+				class="cover-photo aspect-[16/9] w-full"
 				style="background-color: {COLOR_HEX[trend.canonicalAttribute]}"
 			></div>
 		{:else}
-			<div class="flex aspect-[16/9] w-full flex-col justify-end rounded-xl bg-stone-200 p-6 shadow-sm">
-				<p class="text-xs font-semibold uppercase tracking-widest text-stone-500">
-					{trend.attributeType}
+			<div class="cover-photo flex aspect-[16/9] w-full flex-col justify-end bg-stone-200 p-6">
+				<p class="eyebrow">
+					{trend.attributeType} / Trend report
 				</p>
 				<p class="text-5xl font-black capitalize leading-none tracking-tight text-stone-800">
 					{trend.canonicalAttribute}
@@ -127,12 +127,12 @@
 		{/if}
 
 		<!-- Header -->
-		<section class="flex flex-wrap items-start justify-between gap-4">
+		<section class="report-header flex flex-wrap items-start justify-between gap-4">
 			<div>
-				<p class="text-xs font-semibold uppercase tracking-widest text-stone-500">
-					{trend.attributeType}
+				<p class="eyebrow">
+					{trend.attributeType} / Trend report
 				</p>
-				<h1 class="mt-1 text-4xl font-black capitalize tracking-tight">
+				<h1 class="trend-title mt-1 capitalize">
 					{trend.canonicalAttribute}
 				</h1>
 				<p class="mt-2 max-w-xl text-sm leading-relaxed text-stone-600">
@@ -154,16 +154,16 @@
 						{band.label}
 					</span>
 				{/if}
-				<div class="rounded-xl border border-stone-200 bg-white px-4 py-2 text-center shadow-sm">
-					<p class="text-2xl font-black leading-none">{trend.score.trendScore}</p>
+				<div class="score-panel px-5 py-3 text-center">
+					<p class="score-number">{trend.score.trendScore}</p>
 					<p class="mt-1 text-[11px] uppercase tracking-wide text-stone-500">Trend Score</p>
 				</div>
 			</div>
 		</section>
 
 		<!-- Forecast -->
-		<section class="rounded-xl border border-rose-900/20 bg-rose-50 p-5">
-			<h2 class="text-sm font-bold uppercase tracking-wide text-rose-900">Forecast</h2>
+		<section class="data-panel data-panel-red p-5">
+			<h2 class="panel-label panel-label-red">Forecast</h2>
 			<p class="mt-2 text-lg font-semibold">{peakLabel}</p>
 			<p class="mt-1 text-sm text-stone-600">
 				Projected peak score {trend.forecast.estimatedPeakScore} · momentum
@@ -179,8 +179,8 @@
 
 		<!-- Staying power -->
 		{#if stayingLine}
-			<section class="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
-				<h2 class="text-sm font-bold uppercase tracking-wide text-stone-700">Staying power</h2>
+			<section class="data-panel p-5">
+				<h2 class="panel-label">Staying power</h2>
 				<p class="mt-2 text-lg font-semibold">{stayingLine}</p>
 				<p class="mt-1 text-sm text-stone-600">
 					{#if staying}
@@ -198,11 +198,11 @@
 
 		<!-- Score breakdown -->
 		<section>
-			<h2 class="text-lg font-bold">Score breakdown</h2>
+			<h2 class="section-title">Score breakdown</h2>
 			<p class="mt-1 text-sm text-stone-500">
 				Each component is scored 0 to 100, then combined into the Trend Score.
 			</p>
-			<div class="mt-4 grid gap-5 rounded-xl border border-stone-200 bg-white p-5 shadow-sm sm:grid-cols-2">
+			<div class="data-panel mt-4 grid gap-x-8 gap-y-6 p-5 sm:grid-cols-2">
 				{#each [
 					{ label: SIGNAL_LABELS.velocity, value: trend.score.velocity, hint: `Week-over-week growth ${formatPercent(trend.velocityRate)}.` },
 					{ label: SIGNAL_LABELS.volume, value: trend.score.volume, hint: `Decayed total volume ${trend.totalVolume.toLocaleString()}.` },
@@ -213,13 +213,13 @@
 				] as bar (bar.label)}
 					<div>
 						<div class="flex items-baseline justify-between text-sm">
-							<span class="font-medium">{bar.label}</span>
-							<span class="font-bold">{bar.value}</span>
+							<span class="signal-label">{bar.label}</span>
+							<span class="signal-value">{bar.value}</span>
 						</div>
-						<div class="mt-1 h-2 overflow-hidden rounded-full bg-stone-200">
-							<span class="block h-full rounded-full bg-rose-900" style="width: {bar.value}%"></span>
+						<div class="mt-2 h-2 overflow-hidden bg-stone-200">
+							<span class="signal-fill block h-full" style="width: {bar.value}%"></span>
 						</div>
-						<p class="mt-1 text-xs text-stone-500">{bar.hint}</p>
+						<p class="mt-2 text-sm leading-relaxed text-stone-600">{bar.hint}</p>
 					</div>
 				{/each}
 			</div>
@@ -227,25 +227,25 @@
 
 		<!-- Weekly curve -->
 		<section>
-			<h2 class="text-lg font-bold">Weekly volume</h2>
+			<h2 class="section-title">Weekly volume</h2>
 			<p class="mt-1 text-sm text-stone-500">
 				Raw weekly mentions and searches. Latest week {trend.latestWeekVolume.toLocaleString()} vs
 				{trend.previousWeekVolume.toLocaleString()} the week before.
 			</p>
-			<div class="mt-4">
+			<div class="data-panel mt-4 p-4 sm:p-5">
 				<VolumeChart weekly={detail.weekly} />
 			</div>
 		</section>
 
 		<!-- Source breakdown -->
 		<section>
-			<h2 class="text-lg font-bold">Which sources are driving it</h2>
+			<h2 class="section-title">Which sources are driving it</h2>
 			<p class="mt-1 text-sm text-stone-500">
 				Cross-source confirmation is the strongest signal: the more categories independently
 				observing a trend, the more real it is.
 			</p>
 			{#if detail.breakdown.length}
-				<div class="mt-4 overflow-x-auto rounded-xl border border-stone-200 bg-white shadow-sm">
+				<div class="data-panel mt-4 overflow-x-auto">
 					<table class="w-full min-w-[640px] text-left text-sm">
 						<thead>
 							<tr class="border-b border-stone-200 text-xs uppercase tracking-wide text-stone-500">
@@ -272,7 +272,7 @@
 					</table>
 				</div>
 			{:else}
-				<p class="mt-4 rounded-xl border border-stone-200 bg-white p-5 text-sm text-stone-500 shadow-sm">
+				<p class="data-panel mt-4 p-5 text-sm text-stone-500">
 					Per-source breakdown is not available from the backend for this trend yet.
 				</p>
 			{/if}
@@ -282,3 +282,111 @@
 		</section>
 	{/if}
 </div>
+
+<style>
+	.trend-report {
+		--editorial-serif: 'Bodoni Moda', Didot, Georgia, serif;
+		--editorial-mono: 'Space Mono', ui-monospace, monospace;
+	}
+
+	.back-link {
+		font-family: var(--editorial-mono);
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: #b51f24;
+	}
+
+	.back-link:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.25rem;
+	}
+
+	.cover-photo {
+		border: 5px solid #fff;
+		box-shadow: 0 12px 30px rgba(28, 25, 23, 0.14);
+	}
+
+	.photo-credit {
+		font-family: var(--editorial-mono);
+		font-size: 0.68rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: #78716c;
+	}
+
+	.report-header {
+		border-top: 2px solid #1c1917;
+		padding-top: 1.25rem;
+	}
+
+	.eyebrow,
+	.panel-label {
+		font-family: var(--editorial-mono);
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: #78716c;
+	}
+
+	.panel-label-red {
+		color: #b51f24;
+	}
+
+	.trend-title {
+		font-family: var(--editorial-serif);
+		font-size: clamp(3rem, 8vw, 5.5rem);
+		line-height: 0.9;
+		font-weight: 600;
+		letter-spacing: -0.035em;
+	}
+
+	.score-panel {
+		border: 1px solid #e7e5e4;
+		border-top: 4px solid #b51f24;
+		background: #fff;
+	}
+
+	.score-number {
+		font-family: var(--editorial-serif);
+		font-size: 3rem;
+		line-height: 0.9;
+		font-weight: 600;
+	}
+
+	.data-panel {
+		border: 1px solid #e7e5e4;
+		border-top: 4px solid #1c1917;
+		background: #fff;
+	}
+
+	.data-panel-red {
+		border-top-color: #b51f24;
+	}
+
+	.section-title {
+		font-family: var(--editorial-serif);
+		font-size: 2rem;
+		line-height: 1;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+
+	.signal-label {
+		font-family: var(--editorial-serif);
+		font-size: 1.35rem;
+		line-height: 1;
+		font-weight: 600;
+	}
+
+	.signal-value {
+		font-family: var(--editorial-mono);
+		font-weight: 700;
+	}
+
+	.signal-fill {
+		background: #4a0e0e;
+	}
+</style>
