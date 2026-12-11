@@ -1,5 +1,5 @@
 # Weekly editorial ingestion for Bias.
-# Calls the FastAPI backend's RSS, YouTube, and Google Trends ingestion endpoints. The backend URL
+# Calls the FastAPI backend's RSS, celebrity, YouTube, and Google Trends ingestion endpoints. The backend URL
 # and the ingest key are GitHub Secrets — nothing secret is in this file.
 #
 # The backend runs on Render's free tier, which spins down after ~15 min
@@ -29,6 +29,13 @@ jobs:
         run: |
           curl -fsS --retry 5 --retry-delay 30 --retry-all-errors \
             -X POST "${{ secrets.BIAS_API_URL }}/api/ingest/rss" \
+            -H "X-Ingest-Key: ${{ secrets.BIAS_INGEST_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{}'
+      - name: Trigger celebrity ingestion
+        run: |
+          curl -fsS --retry 5 --retry-delay 30 --retry-all-errors \
+            -X POST "${{ secrets.BIAS_API_URL }}/api/ingest/celebrity" \
             -H "X-Ingest-Key: ${{ secrets.BIAS_INGEST_KEY }}" \
             -H "Content-Type: application/json" \
             -d '{}'

@@ -9,6 +9,9 @@ Endpoints:
     GET  /api/methodology      the public methodology summary
     POST /api/ingest/rss       run the editorial RSS collector
                                (header ``X-Ingest-Key``, see README)
+    POST /api/ingest/celebrity run the celebrity/street-style RSS collector
+                               (header ``X-Ingest-Key``, see README)
+    GET  /api/sources          source registry with enabled/candidate status
     POST /api/ingest/youtube   run the YouTube collector
                                (header ``X-Ingest-Key``, see README)
     POST /api/ingest/google-trends
@@ -33,9 +36,11 @@ from slowapi.util import get_remote_address
 from sqlalchemy.orm import Session
 
 from . import config
+from .collectors.celebrity import CelebrityCollector
 from .collectors.google_trends import GoogleTrendsCollector
 from .collectors.pinterest import PinterestCollector
 from .collectors.rss import RSSCollector
+from .collectors.sources import SOURCE_REGISTRY
 from .collectors.youtube import YouTubeCollector
 from .db import get_db, init_db
 from .engine import (
@@ -405,6 +410,21 @@ def methodology(request: Request):
     }
 
 
+@app.get("/api/sources")
+def list_sources():
+    """Public source registry.
+
+    Shows which sources are enabled, which collector owns them, and
+    which candidates are intentionally disabled until a permitted
+    feed or API exists. No credentials or private configuration.
+    """
+    return {
+        "count": len(SOURCE_REGISTRY),
+        "enabled_count": sum(1 for source in SOURCE_REGISTRY if source.enabled),
+        "sources": [source.public_dict() for source in SOURCE_REGISTRY],
+    }
+
+
 @app.post("/api/ingest/rss", response_model=IngestOut)
 @limiter.limit("10 per minute")
 def ingest_rss(
@@ -434,6 +454,42 @@ def ingest_rss(
         observations_added=result["observations_added"],
         status=result["status"],
         message=f"RSS ingest complete: {result['observations_added']} observations added.",
+    )
+
+
+@app.post("/api/ingest/celebrity", response_model=IngestOut)
+@limiter.limit("10 per minute")
+def ingest_celebrity(
+    request: Request,
+    x_ingest_key: str | None = Header(default=None, alias="X-Ingest-Key"),
+    db: Session = Depends(get_db),
+):
+    """Run the celebrity and street-style RSS collector.
+
+    Protected by the same shared secret as the other ingest endpoints.
+    Only enabled public RSS sources in the registry are read.
+    """
+    if not config.INGEST_KEY:
+        raise HTTPException(
+            status_code=503,
+            detail="ingestion is not configured: set the INGEST_KEY environment variable",
+        )
+    if x_ingest_key != config.INGEST_KEY:
+        raise HTTPException(status_code=401, detail="invalid or missing X-Ingest-Key")
+    try:
+        result = CelebrityCollector().run_ingest(db)
+    except Exception as exc:  # noqa: BLE001 - surface collector failures as 502
+        raise HTTPException(
+            status_code=502, detail=f"Celebrity ingest failed: {exc}"
+        ) from exc
+    return IngestOut(
+        source=result["source"],
+        observations_added=result["observations_added"],
+        status=result["status"],
+        message=(
+            f"Celebrity ingest complete: {result['observations_added']} "
+            "observations added."
+        ),
     )
 
 

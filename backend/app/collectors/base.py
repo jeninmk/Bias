@@ -15,7 +15,12 @@ from sqlalchemy.orm import Session
 
 from ..engine.score import parse_timestamp
 from ..engine.types import Observation as EngineObservation
-from ..models import IngestionRun, Observation as ObservationRow, TrendImage
+from ..models import (
+    IngestionRun,
+    Observation as ObservationRow,
+    ObservationProvenance,
+    TrendImage,
+)
 from ..seed import compute_and_store_scores
 
 
@@ -103,6 +108,24 @@ def persist_observations(db: Session, observations: list[EngineObservation]) -> 
                     if eo.price
                     else None
                 ),
+            )
+        )
+    # Article provenance is evidence, not scoring input. Store it for
+    # every observation that knows its article or registry source.
+    captured_at = datetime.now(timezone.utc)
+    for eo in observations:
+        if not (eo.article_url or eo.article_title or eo.source_id):
+            continue
+        db.merge(
+            ObservationProvenance(
+                observation_id=eo.id,
+                source_id=eo.source_id,
+                source_name=eo.source,
+                article_url=eo.article_url,
+                article_title=eo.article_title,
+                matched_term=eo.attribute,
+                extraction_confidence=eo.extraction_confidence,
+                captured_at=captured_at,
             )
         )
     db.commit()
