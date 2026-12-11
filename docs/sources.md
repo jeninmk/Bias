@@ -25,7 +25,7 @@ now), **gated** (needs application/approval), **paid** (subscription),
 | 9 | Search: Google Trends, Pinterest Trends | search | Keyword interest over time, intent that precedes buying | No official API; collector calls the Trends website endpoints directly (no pytrends) | live (Google Trends) |
 | 10 | Retail new-in: Zara, H&M, ASOS, SSENSE, Net-a-Porter, Shopbop | retail | New-arrival attributes and sell-out speed — commercial confirmation | No public API; scraping against ToS | manual |
 | 11 | Lyst Index | lyst | Quarterly hottest brands and products | Public quarterly report | manual |
-| 12 | Celebrity and street style | celebrity | Red carpet and street-style sightings | No public API | manual |
+| 12 | Celebrity and street style | celebrity | Red carpet and street-style sightings | Public RSS feeds in the source registry, filtered to person-wearing-a-look articles | live (celebrity RSS) |
 | 13 | Reddit: r/femalefashionadvice, r/streetwear, r/fashion | reddit | Discussion volume and sentiment; enthusiast early adoption | Reddit API free tier (rate-limited); subreddit RSS | rss |
 | 14 | Music and festival culture | music | Festival outfits, music-video styling; a trend accelerant | No public API | manual |
 | 15 | YouTube | youtube | Hauls, trend roundups, try-ons; view counts | YouTube Data API v3 (free tier, quota-limited) | live (YouTube) |
@@ -73,11 +73,26 @@ now), **gated** (needs application/approval), **paid** (subscription),
    `collector_tokens` DB table, so it stays authorised after the
    first run. Pin search endpoints are NOT used: they cannot search
    public Pinterest by keyword.
-5. **Reddit RSS** - free per-subreddit feeds for
+5. **Celebrity and street-style RSS** - implemented in
+   `backend/app/collectors/celebrity.py` plus
+   `POST /api/ingest/celebrity`. Sources live in
+   `backend/app/collectors/sources.py`, the registry that also drives
+   editorial RSS and is exposed at `GET /api/sources`. Enabled
+   celebrity sources are public RSS feeds verified on 2026-12-11:
+   Marie Claire, Glamour, Cosmopolitan, Refinery29, Fashionista, Teen
+   Vogue, Nylon, Dazed, i-D, and The Zoe Report. Because most are
+   general feeds, an article must pass a strict celebrity/outfit
+   filter before trend matches count. One article contributes at most
+   four observations, with total volume capped at the source authority
+   weight. Article provenance is stored separately from scoring rows.
+   Hashtag Legend is registered as a disabled candidate: useful
+   celebrity coverage, but common RSS paths returned 404 on
+   2026-12-11, so Bias does not scrape it.
+6. **Reddit RSS** - free per-subreddit feeds for
    r/femalefashionadvice, r/streetwear, r/fashion.
-6. **eBay Browse API** - the one automatable resale source. Sold
+7. **eBay Browse API** - the one automatable resale source. Sold
    listings give real price and sell-through data.
-7. **Manual entry habit** - until the gated APIs (TikTok Research,
+8. **Manual entry habit** - until the gated APIs (TikTok Research,
    X, Pinterest, Instagram) approve access, a weekly 30-minute pass
    over TikTok trends, Depop/Vinted search, and Pinterest Trends,
    logged into the seed file, keeps the data fresh.

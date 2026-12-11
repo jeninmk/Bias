@@ -10,6 +10,8 @@
   streak) can be computed from history.
 - TrendImage: one cover image per canonical attribute, the freshest
   article image captured by a collector, with publication credit.
+- ObservationProvenance: article-level evidence for an observation,
+  kept separate from the scoring row.
 
 SQLite for local dev; Postgres via ``DATABASE_URL``.
 ``create_all`` is acceptable for v1; Alembic is the follow-up before
@@ -152,3 +154,23 @@ class CollectorToken(Base):
     key = Column(String, primary_key=True)  # e.g. "pinterest_refresh_token"
     value = Column(Text, nullable=False)
     updated_at = Column(DateTime(timezone=True), nullable=False)
+
+
+class ObservationProvenance(Base):
+    """Where an article observation came from.
+
+    A separate table, rather than new columns on observations, so
+    ``create_all`` can add it safely to the existing database. One row
+    per observation id; re-ingesting the same article updates it.
+    """
+
+    __tablename__ = "observation_provenance"
+
+    observation_id = Column(String, primary_key=True)
+    source_id = Column(String, nullable=True, index=True)
+    source_name = Column(String, nullable=False)
+    article_url = Column(String, nullable=True)
+    article_title = Column(String, nullable=True)
+    matched_term = Column(String, nullable=False)
+    extraction_confidence = Column(Float, nullable=True)
+    captured_at = Column(DateTime(timezone=True), nullable=False)

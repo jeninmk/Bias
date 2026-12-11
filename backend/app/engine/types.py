@@ -94,6 +94,10 @@ class Observation:
     article_url: Optional[str] = None
     article_title: Optional[str] = None
     image_source: Optional[str] = None
+    # Provenance for article collectors. Persisted separately from the
+    # scoring observation so the detail page can explain a movement.
+    source_id: Optional[str] = None
+    extraction_confidence: Optional[float] = None
 
 
 @dataclass

@@ -55,19 +55,15 @@ from ..engine.normalize import normalize_attribute
 from ..engine.synonyms import SYNONYM_MAP
 from ..engine.types import Observation as EngineObservation
 from .base import Collector
+from .sources import SourceDefinition, sources_for_collector
 
 logger = logging.getLogger(__name__)
 
-# (publication name, RSS feed URL)
+# Backwards-compatible feed list, now derived from the source registry.
 FEEDS: list[tuple[str, str]] = [
-    ("Vogue", "https://www.vogue.com/feed/rss"),
-    ("ELLE", "https://www.elle.com/rss/"),
-    ("Business of Fashion", "https://www.businessoffashion.com/feed/"),
-    ("WWD", "https://wwd.com/feed/"),
-    ("Hypebeast", "https://hypebeast.com/feed"),
-    ("Highsnobiety", "https://www.highsnobiety.com/feed/"),
-    ("The Cut", "https://www.thecut.com/rss/"),
-    ("Who What Wear", "https://www.whowhatwear.com/rss"),
+    (source.name, source.feed_url)
+    for source in sources_for_collector("rss")
+    if source.feed_url
 ]
 
 # Attribute type per canonical attribute, from the v1 seed data taxonomy.
@@ -184,12 +180,43 @@ class RSSCollector(Collector):
     source = "rss"
     source_category = "editorial"
 
-    def __init__(self, feeds: list[tuple[str, str]] | None = None):
-        self.feeds = feeds if feeds is not None else FEEDS
+    def __init__(
+        self,
+        feeds: list[tuple[str, str]] | None = None,
+        sources: list[SourceDefinition] | None = None,
+    ):
+        if sources is not None:
+            self.sources = sources
+        elif feeds is not None:
+            # Test and ad-hoc callers can still pass plain feed tuples.
+            self.sources = [
+                SourceDefinition(
+                    id=f"rss-{name.lower().replace(' ', '-')}",
+                    name=name,
+                    homepage_url=url,
+                    feed_url=url,
+                    category="editorial",
+                    collector="rss",
+                    authority=1.0,
+                    cadence="manual",
+                    enabled=True,
+                    access="public RSS",
+                    notes="Ad-hoc RSS source.",
+                )
+                for name, url in feeds
+            ]
+        else:
+            self.sources = sources_for_collector("rss")
+        self.feeds = [
+            (source.name, source.feed_url) for source in self.sources if source.feed_url
+        ]
 
     def collect(self) -> list[EngineObservation]:
         observations: list[EngineObservation] = []
-        for name, url in self.feeds:
+        for source in self.sources:
+            name, url = source.name, source.feed_url
+            if not url:
+                continue
             try:
                 parsed = feedparser.parse(url)
             except Exception as exc:  # noqa: BLE001 - one bad feed must not kill the run
@@ -234,6 +261,8 @@ class RSSCollector(Collector):
                             article_url=link or None,
                             article_title=title or None,
                             image_source=name if image_url else None,
+                            source_id=source.id,
+                            extraction_confidence=0.9 if variant in title.lower() else 0.75,
                         )
                     )
         return observations
