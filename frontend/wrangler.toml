@@ -1,10 +1,29 @@
-# Cloudflare Worker serving the SvelteKit static build (adapter-static).
+# Cloudflare Worker serving the SvelteKit static build (adapter-static)
+# plus same-origin cached snapshots of the public read API.
+#
 # The dashboard Git-connected flow builds `frontend/` and runs
-# `npx wrangler deploy` from there; this file tells Wrangler to publish
-# the static output as Workers Static Assets with SPA fallback.
+# `npx wrangler deploy` from there. Static assets keep SPA fallback.
+# Only /api/* runs the Worker first; it proxies allowlisted GET reads
+# to Render and Workers Cache serves the last snapshot while refreshing.
 name = "bias"
+main = "src/worker.js"
 compatibility_date = "2026-11-23"
 
 [assets]
 directory = "./build"
+binding = "ASSETS"
 not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[cache]
+enabled = true
+
+[vars]
+API_ORIGIN = "https://bias-api-t76p.onrender.com"
+PUBLIC_ORIGIN = "https://bias.jeninmk.workers.dev"
+
+# Warm or refresh snapshots every six hours. A stale request returns
+# immediately and triggers background revalidation, so visitors do not
+# wait for the sleeping Render backend.
+[triggers]
+crons = ["17 */6 * * *"]

@@ -5,30 +5,17 @@
 	import { navigating } from '$app/stores';
 	import RunwayLoader from '$lib/components/RunwayLoader.svelte';
 
-	// The static first-paint loader in app.html kept the page from
-	// sitting blank while the first load waited on the backend. The
-	// app has now rendered, so remove it.
+	// Remove the static first-paint progress line once the app renders.
 	onMount(() => {
 		document.getElementById('app-loading')?.remove();
 	});
 
-	// The pages load their data in the browser, and the free backend can
-	// take up to a minute to wake up. The RunwayLoader below covers
-	// client-side navigations: `$navigating` only covers those, not
-	// the first load, so track that separately. afterNavigate fires for
-	// the initial load too.
+	// Cached snapshots should load quickly. Keep only a thin progress
+	// line for the first load and client-side navigations.
 	let firstLoadDone = false;
 	afterNavigate(() => {
 		firstLoadDone = true;
 	});
-
-	// Returning home from another page gets the "Back to the rack"
-	// loader. First loads and other navigations roll the rack out.
-	let loaderVariant: 'rolling' | 'back' = 'rolling';
-	$: loaderVariant =
-		$navigating?.to?.url.pathname === '/' && $navigating?.from?.url.pathname !== '/'
-			? 'back'
-			: 'rolling';
 </script>
 
 <div class="min-h-screen bg-stone-50 text-stone-900 antialiased">
@@ -49,7 +36,7 @@
 	</header>
 
 	{#if $navigating || !firstLoadDone}
-		<RunwayLoader variant={loaderVariant} />
+		<RunwayLoader />
 	{/if}
 
 	<main class="mx-auto min-h-screen max-w-6xl px-6 py-6">

@@ -111,7 +111,7 @@ COLOR_PALETTES: dict[str, list[str]] = {
 }
 
 
-def _staying_power(db: Session, canonical: str) -> StayingPowerOut | None:
+def _staying_power_from_rows(rows: list[TrendSnapshot]) -> StayingPowerOut | None:
     """Weeks in the Top 5 / Top 10 and the current Top 10 streak.
 
     Read from stored snapshots (one row per trend per scoring event).
@@ -120,12 +120,6 @@ def _staying_power(db: Session, canonical: str) -> StayingPowerOut | None:
     snapshot exists for the trend, so the frontend can omit the line
     instead of inventing a history.
     """
-    rows = (
-        db.query(TrendSnapshot)
-        .filter(TrendSnapshot.canonical_attribute == canonical)
-        .order_by(TrendSnapshot.snapshot_date.desc())
-        .all()
-    )
     if not rows:
         return None
     by_date: dict = {}
@@ -147,12 +141,30 @@ def _staying_power(db: Session, canonical: str) -> StayingPowerOut | None:
     )
 
 
-def _trend_out(row: TrendScore, db: Session) -> TrendOut:
-    image = (
-        db.query(TrendImage)
-        .filter(TrendImage.canonical_attribute == row.canonical_attribute)
-        .first()
+def _staying_power(db: Session, canonical: str) -> StayingPowerOut | None:
+    rows = (
+        db.query(TrendSnapshot)
+        .filter(TrendSnapshot.canonical_attribute == canonical)
+        .order_by(TrendSnapshot.snapshot_date.desc())
+        .all()
     )
+    return _staying_power_from_rows(rows)
+
+
+def _trend_out(
+    row: TrendScore,
+    db: Session,
+    image: TrendImage | None = None,
+    staying_power: StayingPowerOut | None = None,
+    prefetched: bool = False,
+) -> TrendOut:
+    if not prefetched:
+        image = (
+            db.query(TrendImage)
+            .filter(TrendImage.canonical_attribute == row.canonical_attribute)
+            .first()
+        )
+        staying_power = _staying_power(db, row.canonical_attribute)
     cover = (
         CoverImageOut(
             image_url=image.image_url,
@@ -193,7 +205,7 @@ def _trend_out(row: TrendScore, db: Session) -> TrendOut:
         ),
         computed_at=row.computed_at,
         cover_image=cover,
-        staying_power=_staying_power(db, row.canonical_attribute),
+        staying_power=staying_power,
     )
 
 
@@ -255,7 +267,37 @@ def list_trends(request: Request, db: Session = Depends(get_db)):
                 "`python scripts/seed_db.py` (see README.md)."
             ),
         )
-    return TrendsListOut(trends=[_trend_out(r, db) for r in rows], count=len(rows))
+    canonicals = [row.canonical_attribute for row in rows]
+    images = {
+        image.canonical_attribute: image
+        for image in db.query(TrendImage)
+        .filter(TrendImage.canonical_attribute.in_(canonicals))
+        .all()
+    }
+    snapshots_by_trend: dict[str, list[TrendSnapshot]] = {}
+    for snapshot in (
+        db.query(TrendSnapshot)
+        .filter(TrendSnapshot.canonical_attribute.in_(canonicals))
+        .order_by(TrendSnapshot.snapshot_date.desc())
+        .all()
+    ):
+        snapshots_by_trend.setdefault(snapshot.canonical_attribute, []).append(snapshot)
+
+    return TrendsListOut(
+        trends=[
+            _trend_out(
+                row,
+                db,
+                image=images.get(row.canonical_attribute),
+                staying_power=_staying_power_from_rows(
+                    snapshots_by_trend.get(row.canonical_attribute, [])
+                ),
+                prefetched=True,
+            )
+            for row in rows
+        ],
+        count=len(rows),
+    )
 
 
 @app.get("/api/trends/{slug}", response_model=TrendDetailOut)

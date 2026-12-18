@@ -1,9 +1,10 @@
 /**
  * Data layer: thin fetch wrappers over the FastAPI backend.
  *
- * Base URL comes from the public env var `PUBLIC_API_URL`
- * (`$env/dynamic/public`), defaulting to `http://localhost:8000` for
- * local dev. No API keys are used anywhere in the frontend.
+ * In production the browser calls same-origin `/api/*`, where the
+ * Cloudflare Worker serves cached snapshots of the public read API.
+ * Local development uses `PUBLIC_API_URL`, defaulting to
+ * `http://localhost:8000`. No API keys are used anywhere in the frontend.
  *
  * Every helper returns `{ data, error }` and never throws, so a
  * `+page.ts` load function can render a "backend not reachable" state
@@ -19,7 +20,11 @@
 import { env } from '$env/dynamic/public';
 import type { ScoredTrend, SourceBreakdown, TrendDetail, WeeklyVolume } from './types';
 
-export const API_BASE = env.PUBLIC_API_URL ?? 'http://localhost:8000';
+const isLocalDev =
+	typeof window !== 'undefined' &&
+	(window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+export const API_BASE = isLocalDev ? (env.PUBLIC_API_URL ?? 'http://localhost:8000') : '';
 
 export type ApiResult<T> = { data: T | null; error: string | null };
 
@@ -43,10 +48,9 @@ function toCamel(value: unknown): unknown {
 	return value;
 }
 
-/** The free Render backend spins down after ~15 minutes idle and can
- * take up to a minute to wake up. Give a request 90 seconds before
- * giving up, so a cold start still succeeds. A hung backend eventually
- * shows the "backend not reachable" state instead of a blank page forever. */
+/** Cached snapshots should answer immediately. The long timeout only
+ * covers the first snapshot fill after a deploy, when the Worker may
+ * still need to wake the free Render backend. */
 const FETCH_TIMEOUT_MS = 90_000;
 
 async function getJson<T>(path: string): Promise<ApiResult<T>> {
@@ -65,10 +69,11 @@ async function getJson<T>(path: string): Promise<ApiResult<T>> {
 		if (err instanceof DOMException && err.name === 'AbortError') {
 			return {
 				data: null,
-				error: `Backend not reachable at ${API_BASE} (request timed out after 90 seconds. The free backend may still be waking up, try reloading)`
+				error:
+					'Trend data is not reachable yet (request timed out after 90 seconds, try reloading)'
 			};
 		}
-		return { data: null, error: `Backend not reachable at ${API_BASE}` };
+		return { data: null, error: 'Trend data is not reachable yet' };
 	} finally {
 		clearTimeout(timeout);
 	}

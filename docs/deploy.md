@@ -96,9 +96,12 @@ first, then backend, then frontend, then the scheduled job.
 
 ## Notes and limits
 
-- Render free tier spins down after ~15 minutes idle; the first
-  request after that takes up to a minute. Upgrade the service to
-  paid to remove this.
+- Render free tier spins down after ~15 minutes idle. Public reads go
+  through the Cloudflare Worker's same-origin `/api/*` snapshot proxy:
+  Workers Cache serves the last trend snapshot immediately, refreshes
+  it in the background after six hours, and a Worker cron warms the
+  snapshot paths every six hours. The first fill after a deploy can
+  still wait for Render to wake. Ingest endpoints are not proxied.
 - Cloudflare Pages free tier is generous and has no such spin-down.
 - Neon free tier includes a small amount of storage and compute;
   plenty for this workload.
