@@ -30,7 +30,7 @@
 	{/if}
 
 	{#if data.colors.length === 0 && !data.error}
-		<p class="text-sm text-stone-500">No color trends returned yet.</p>
+		<p class="text-sm text-stone-600">No color trends returned yet.</p>
 	{/if}
 
 	{#if data.colors.length}

@@ -14,7 +14,7 @@
 			wearing, searching for, and paying for right now.
 		</p>
 		{#if data.backendError}
-			<p class="mt-3 text-xs text-stone-500">
+			<p class="mt-3 text-xs text-stone-600">
 				Showing the built-in methodology copy. The backend ({data.backendError}) is not reachable right now.
 			</p>
 		{/if}

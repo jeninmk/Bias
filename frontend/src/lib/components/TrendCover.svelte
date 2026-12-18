@@ -114,8 +114,8 @@
 
 <style>
 	.trend-card {
-		--serif: 'Bodoni Moda', Didot, Georgia, serif;
-		--mono: 'Space Mono', ui-monospace, monospace;
+		--serif: 'Fraunces', Georgia, serif;
+		--sans: 'Archivo', Arial, sans-serif;
 		color: #1c1917;
 	}
 
@@ -179,8 +179,9 @@
 		bottom: 0.75rem;
 		background: rgba(255, 255, 255, 0.94);
 		padding: 0.2rem 0.45rem;
-		font-family: var(--mono);
-		font-size: 0.62rem;
+		font-family: var(--sans);
+		font-size: 0.7rem;
+		font-weight: 700;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
 		color: #57534e;
@@ -195,8 +196,8 @@
 		border: 1px solid #1c1917;
 		box-shadow: 4px 4px 0 #4a0e0e;
 		padding: 0.35rem 0.55rem;
-		font-family: var(--mono);
-		font-size: 0.68rem;
+		font-family: var(--sans);
+		font-size: 0.78rem;
 		font-weight: 700;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
@@ -226,8 +227,8 @@
 	}
 
 	.score-stamp small {
-		font-family: var(--mono);
-		font-size: 0.52rem;
+		font-family: var(--sans);
+		font-size: 0.62rem;
 		font-weight: 700;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
@@ -242,11 +243,11 @@
 	}
 
 	.typographic p {
-		font-family: var(--mono);
-		font-size: 0.68rem;
+		font-family: var(--sans);
+		font-size: 0.78rem;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
-		color: #78716c;
+		color: #57534e;
 	}
 
 	.typographic strong {
@@ -274,7 +275,7 @@
 		font-family: var(--serif);
 		font-size: 2rem;
 		line-height: 0.95;
-		font-weight: 600;
+		font-weight: 800;
 		text-transform: capitalize;
 	}
 
@@ -286,8 +287,8 @@
 
 	.title-row span,
 	.streak {
-		font-family: var(--mono);
-		font-size: 0.68rem;
+		font-family: var(--sans);
+		font-size: 0.78rem;
 		font-weight: 700;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -304,9 +305,10 @@
 
 	.evidence {
 		margin: 0.55rem 0 0;
-		font-size: 0.82rem;
+		font-size: 0.92rem;
+		font-weight: 550;
 		line-height: 1.5;
-		color: #78716c;
+		color: #57534e;
 	}
 
 	.evidence .up {
@@ -327,15 +329,16 @@
 	.sourcing strong {
 		display: block;
 		font-family: var(--serif);
-		font-size: 1.12rem;
+		font-size: 1.22rem;
+		font-weight: 800;
 		line-height: 1.05;
 	}
 
 	.sourcing span {
 		display: block;
 		margin-top: 0.3rem;
-		font-family: var(--mono);
-		font-size: 0.68rem;
+		font-family: var(--sans);
+		font-size: 0.78rem;
 		line-height: 1.45;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;

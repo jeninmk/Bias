@@ -23,11 +23,7 @@
 	$: deconstructed = ranked.slice(0, 3);
 	$: rest = ranked.slice(1);
 	$: categories = new Set(ranked.flatMap((t) => t.sourceCategories));
-	$: asOfLabel = new Date('2026-11-23T12:00:00Z').toLocaleDateString('en-US', {
-		month: 'long',
-		day: 'numeric',
-		year: 'numeric'
-	});
+	$: featuredSuggestion = featured ? searchSuggestionFor(featured.canonicalAttribute) : null;
 
 	function coverFor(canonicalAttribute: string | undefined) {
 		if (!canonicalAttribute) return null;
@@ -49,70 +45,61 @@
 	}
 </script>
 
-<div class="trend-file space-y-14">
-	<!-- Folio and masthead -->
-	<header>
-		<div class="folio">
-			<span>Bias / The Trend File</span>
-			<span>Week of {asOfLabel}</span>
-			<strong>{data.observationCount.toLocaleString()} observations</strong>
-		</div>
-		<div class="masthead">
-			<h1>BIAS <span>annotated</span></h1>
-			<div class="issue">
-				<span>Issue No.</span>
-				<strong>{ranked.length}</strong>
-				<span>The chart, deconstructed</span>
-			</div>
-		</div>
-		<p class="deck">
-			The trends gaining ground right now, scored from the runway, the feed, resale, and the
-			street. Not just what is trending. What to search for when you want the look.
-		</p>
-		<div class="stats">
-			<span><strong>{ranked.length}</strong> trends tracked</span>
-			<span><strong>{data.observationCount.toLocaleString()}</strong> observations</span>
-			<span><strong>{categories.size}</strong> source categories live</span>
-			<span><strong>{data.weeksOfData}</strong> weeks of data</span>
-		</div>
-	</header>
-
-	{#if data.error}
+<div class="trend-file space-y-12">
+	{#if data.error && !featured}
 		<BackendError message={data.error} apiBase={data.apiBase} />
 	{/if}
 
 	{#if ranked.length === 0 && !data.error}
-		<p class="text-sm text-stone-500">No trends returned yet.</p>
+		<p class="text-base font-semibold text-stone-600">No trends returned yet.</p>
 	{/if}
 
 	{#if featured}
-		<!-- Contents index and clustered hero spread -->
-		<section class="hero-spread">
-			<aside class="contents">
-				<h2>Contents / This week</h2>
-				<ol>
-					{#each contents as trend, i (trend.canonicalAttribute)}
-						<li>
-							<a href="/trends/{slugify(trend.canonicalAttribute)}">
-								<span class="contents-rank">{String(i + 1).padStart(2, '0')}</span>
-								<span class="contents-name">
-									{trend.canonicalAttribute}
-									<small>
-										{STAGE_LABELS[trend.stage]} / {bandForScore(trend.score.trendScore).label}
-									</small>
-								</span>
-								<span class="contents-score">{trend.score.trendScore}</span>
-							</a>
-						</li>
-					{/each}
-				</ol>
-				<p class="contents-note">
-					Up and coming first. Tap a trend for the forecast, the evidence, and the full score
-					breakdown.
+		<!-- Lead story: the top ranked trend is the headline. -->
+		<section class="lead-story">
+			<div class="lead-copy">
+				<p class="lead-kicker">Bias annotated <span>The Trend File</span></p>
+				<p class="lead-rank">No. 01 this week</p>
+				<h1>
+					<span>{featured.canonicalAttribute}</span>
+					<em>is {STAGE_LABELS[featured.stage].toLowerCase()}</em>
+				</h1>
+				<p class="lead-deck">
+					The top ranked trend right now, scored from the runway, the feed, resale, and the
+					street. Not just what is trending. What to search for when you want the look.
 				</p>
-			</aside>
 
-			<div class="hero-cluster">
+				<div class="lead-meta" aria-label="Top trend score">
+					<strong>{featured.score.trendScore}</strong>
+					<span>Trend Score</span>
+					<span>{bandForScore(featured.score.trendScore).label}</span>
+					<span class="capitalize">{featured.attributeType}</span>
+				</div>
+
+				{#if featuredSuggestion}
+					<p class="lead-search">
+						<strong>{featuredSuggestion.prompt}</strong>
+						Try searching <em>{featuredSuggestion.keyword}</em>
+					</p>
+				{/if}
+
+				<div class="lead-actions">
+					<a href="/trends/{slugify(featured.canonicalAttribute)}">Read the trend report</a>
+					{#if featuredSuggestion}
+						<button type="button" on:click={() => copyKeyword(featuredSuggestion.keyword)}>
+							{copiedKeyword === featuredSuggestion.keyword ? 'Copied' : 'Copy search'}
+						</button>
+					{/if}
+				</div>
+
+				<div class="stats">
+					<span><strong>{ranked.length}</strong> trends tracked</span>
+					<span><strong>{data.observationCount.toLocaleString()}</strong> observations</span>
+					<span><strong>{categories.size}</strong> source categories live</span>
+				</div>
+			</div>
+
+			<div class="hero-cluster" aria-label="Top three trend photographs">
 				{#if second && coverFor(second.canonicalAttribute)}
 					<a
 						class="hero-photo hero-photo-left"
@@ -149,11 +136,6 @@
 					</a>
 				{/if}
 
-				<div class="headline-panel">
-					<strong>{featured.canonicalAttribute}</strong>
-					<span>is {STAGE_LABELS[featured.stage].toLowerCase()}</span>
-				</div>
-
 				<div class="hero-stamp">
 					<small>No. 01</small>
 					<strong>{featured.score.trendScore}</strong>
@@ -173,33 +155,61 @@
 			</div>
 		</section>
 
-		<!-- Deconstruct the look -->
-		<section class="deconstruct">
-			<div class="section-head">
-				<h2>Deconstruct the look</h2>
-				<p>Three trends to know, and the words to use when you go looking for them.</p>
-			</div>
-			<div class="deconstruct-grid">
-				{#each deconstructed as trend, i (trend.canonicalAttribute)}
-					{@const suggestion = searchSuggestionFor(trend.canonicalAttribute)}
-					<article>
-						<div class="deconstruct-number">{i + 1}</div>
-						<p class="deconstruct-type">{trend.attributeType}</p>
-						<h3>{trend.canonicalAttribute}</h3>
-						<p>{suggestion.note}</p>
-						<div class="search-line">
-							<strong>{suggestion.prompt}</strong>
-							<span>Try searching <em>{suggestion.keyword}</em></span>
-						</div>
-						<div class="deconstruct-actions">
-							<button type="button" on:click={() => copyKeyword(suggestion.keyword)}>
-								{copiedKeyword === suggestion.keyword ? 'Copied' : 'Copy search'}
-							</button>
-							<a href="/trends/{slugify(trend.canonicalAttribute)}">Read the trend report</a>
-						</div>
-					</article>
-				{/each}
-			</div>
+		<!-- Contents and Deconstruct the look sit side by side on desktop. -->
+		<section class="contents-deconstruct">
+			<aside class="contents-panel">
+				<h2>Contents / This week</h2>
+				<ol>
+					{#each contents as trend, i (trend.canonicalAttribute)}
+						<li>
+							<a href="/trends/{slugify(trend.canonicalAttribute)}">
+								<span class="contents-rank">{String(i + 1).padStart(2, '0')}</span>
+								<span class="contents-name">
+									{trend.canonicalAttribute}
+									<small>
+										{STAGE_LABELS[trend.stage]} / {bandForScore(trend.score.trendScore).label}
+									</small>
+								</span>
+								<span class="contents-score">{trend.score.trendScore}</span>
+							</a>
+						</li>
+					{/each}
+				</ol>
+				<p class="contents-note">
+					Up and coming first. Tap a trend for the forecast, the evidence, and the full score
+					breakdown.
+				</p>
+			</aside>
+
+			<section class="deconstruct">
+				<div class="deconstruct-head">
+					<h2>Deconstruct the look</h2>
+					<p>Three trends to know, and the words to use when you go looking for them.</p>
+				</div>
+				<div class="deconstruct-list">
+					{#each deconstructed as trend, i (trend.canonicalAttribute)}
+						{@const suggestion = searchSuggestionFor(trend.canonicalAttribute)}
+						<article>
+							<div class="deconstruct-number">{i + 1}</div>
+							<div>
+								<p class="deconstruct-type">{trend.attributeType}</p>
+								<h3>{trend.canonicalAttribute}</h3>
+								<p class="deconstruct-note">{suggestion.note}</p>
+								<div class="search-line">
+									<strong>{suggestion.prompt}</strong>
+									<span>Try searching <em>{suggestion.keyword}</em></span>
+								</div>
+								<div class="deconstruct-actions">
+									<button type="button" on:click={() => copyKeyword(suggestion.keyword)}>
+										{copiedKeyword === suggestion.keyword ? 'Copied' : 'Copy search'}
+									</button>
+									<a href="/trends/{slugify(trend.canonicalAttribute)}">Read the trend report</a>
+								</div>
+							</div>
+						</article>
+					{/each}
+				</div>
+			</section>
 		</section>
 
 		<!-- Cluster wall -->
@@ -256,188 +266,182 @@
 
 <style>
 	.trend-file {
-		--serif: 'Bodoni Moda', Didot, Georgia, serif;
-		--script: 'Pinyon Script', 'Snell Roundhand', cursive;
-		--mono: 'Space Mono', ui-monospace, monospace;
+		--serif: 'Fraunces', Georgia, serif;
+		--sans: 'Archivo', Arial, sans-serif;
 		--ink: #1c1917;
 		--red: #b51f24;
 		--oxblood: #4a0e0e;
 		color: var(--ink);
+		font-family: var(--sans);
 	}
 
-	.folio {
-		display: flex;
-		justify-content: space-between;
-		gap: 1rem;
-		border-bottom: 2px solid var(--ink);
-		padding-bottom: 0.55rem;
-		font-family: var(--mono);
-		font-size: 0.68rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
+	.lead-story {
+		display: grid;
+		grid-template-columns: minmax(19rem, 0.88fr) minmax(0, 1.12fr);
+		gap: 2.5rem;
+		align-items: center;
+		border-top: 3px solid var(--ink);
+		padding-top: 1.75rem;
 	}
 
-	.folio strong {
-		color: var(--red);
-	}
-
-	.masthead {
-		display: flex;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 1.5rem;
-		padding: 1rem 0 0.5rem;
-	}
-
-	.masthead h1 {
+	.lead-kicker,
+	.lead-rank {
 		margin: 0;
-		font-family: var(--serif);
-		font-size: clamp(4.5rem, 13vw, 8.5rem);
-		line-height: 0.78;
+		font-size: 0.8rem;
 		font-weight: 800;
-		letter-spacing: -0.06em;
-	}
-
-	.masthead h1 span {
-		font-family: var(--script);
-		font-size: 0.68em;
-		font-weight: 400;
-		letter-spacing: 0;
-		color: var(--red);
-	}
-
-	.issue {
-		text-align: right;
-		font-family: var(--mono);
-		font-size: 0.68rem;
-		font-weight: 700;
-		line-height: 1.6;
-		letter-spacing: 0.12em;
+		letter-spacing: 0.14em;
 		text-transform: uppercase;
 	}
 
-	.issue strong {
+	.lead-kicker span {
+		color: var(--red);
+	}
+
+	.lead-rank {
+		margin-top: 2rem;
+		color: var(--red);
+	}
+
+	.lead-copy h1 {
+		margin: 0.45rem 0 0;
+		font-family: var(--serif);
+		font-size: clamp(4rem, 8vw, 7rem);
+		line-height: 0.88;
+		font-weight: 850;
+		letter-spacing: -0.04em;
+		text-transform: capitalize;
+	}
+
+	.lead-copy h1 span,
+	.lead-copy h1 em {
+		display: block;
+	}
+
+	.lead-copy h1 em {
+		margin-top: 0.12em;
+		font-size: 0.58em;
+		font-style: italic;
+		font-weight: 800;
+		color: var(--red);
+		text-transform: none;
+		letter-spacing: -0.01em;
+		word-spacing: 0.08em;
+	}
+
+	.lead-deck {
+		max-width: 36rem;
+		margin: 1.35rem 0 0;
+		font-size: 1.08rem;
+		line-height: 1.65;
+		font-weight: 550;
+		color: #44403c;
+	}
+
+	.lead-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.55rem 0.9rem;
+		margin-top: 1.4rem;
+		font-size: 0.82rem;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.lead-meta strong {
+		font-family: var(--serif);
+		font-size: 3rem;
+		line-height: 0.9;
+		color: var(--red);
+	}
+
+	.lead-meta span + span {
+		border-left: 2px solid #d6d3d1;
+		padding-left: 0.9rem;
+	}
+
+	.lead-search {
+		margin: 1.25rem 0 0;
+		border-left: 4px solid var(--red);
+		background: #fff;
+		padding: 0.85rem 1rem;
+		font-size: 1rem;
+		line-height: 1.55;
+		color: #44403c;
+	}
+
+	.lead-search strong {
 		display: block;
 		font-family: var(--serif);
-		font-size: 2.2rem;
-		line-height: 1;
+		font-size: 1.3rem;
+		line-height: 1.1;
+		color: var(--ink);
 	}
 
-	.deck {
-		max-width: 42rem;
-		margin: 0.75rem 0 0;
-		font-family: var(--serif);
-		font-size: clamp(1.25rem, 3vw, 1.7rem);
-		line-height: 1.3;
-		font-style: italic;
-		color: #44403c;
+	.lead-search em {
+		color: var(--red);
+		font-style: normal;
+		font-weight: 800;
+	}
+
+	.lead-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 1.25rem;
+	}
+
+	.lead-actions a,
+	.lead-actions button {
+		border: 2px solid var(--ink);
+		padding: 0.7rem 0.95rem;
+		font-size: 0.82rem;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.lead-actions a {
+		background: var(--ink);
+		color: #fff;
+	}
+
+	.lead-actions button {
+		background: #fff;
+		color: var(--ink);
+		cursor: pointer;
+	}
+
+	.lead-actions a:hover,
+	.lead-actions button:hover {
+		border-color: var(--red);
+		background: var(--red);
+		color: #fff;
 	}
 
 	.stats {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.75rem 1.5rem;
-		margin-top: 1.25rem;
+		gap: 0.65rem 1.35rem;
+		margin-top: 1.5rem;
 		border-top: 1px solid #d6d3d1;
 		border-bottom: 1px solid #d6d3d1;
-		padding: 0.75rem 0;
-		font-family: var(--mono);
-		font-size: 0.72rem;
-		letter-spacing: 0.06em;
+		padding: 0.8rem 0;
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.05em;
 		text-transform: uppercase;
-		color: #78716c;
+		color: #57534e;
 	}
 
 	.stats strong {
 		color: var(--ink);
 	}
 
-	.hero-spread {
-		display: grid;
-		grid-template-columns: minmax(15rem, 0.72fr) minmax(0, 1.55fr);
-		gap: 2rem;
-		border-top: 1px solid var(--ink);
-		padding-top: 1.5rem;
-	}
-
-	.contents h2,
-	.section-head h2 {
-		margin: 0;
-		font-family: var(--mono);
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.18em;
-		text-transform: uppercase;
-	}
-
-	.contents ol {
-		list-style: none;
-		margin: 0.75rem 0 0;
-		padding: 0;
-	}
-
-	.contents li {
-		border-bottom: 1px solid #d6d3d1;
-	}
-
-	.contents a {
-		display: grid;
-		grid-template-columns: 2rem 1fr auto;
-		gap: 0.65rem;
-		align-items: baseline;
-		padding: 0.8rem 0;
-	}
-
-	.contents a:hover .contents-name {
-		color: var(--red);
-		text-decoration: underline;
-		text-underline-offset: 0.2rem;
-	}
-
-	.contents-rank {
-		font-family: var(--mono);
-		font-size: 0.72rem;
-		font-weight: 700;
-		color: var(--red);
-	}
-
-	.contents-name {
-		font-family: var(--serif);
-		font-size: 1.65rem;
-		line-height: 0.95;
-		font-weight: 600;
-		text-transform: capitalize;
-	}
-
-	.contents-name small {
-		display: block;
-		margin-top: 0.3rem;
-		font-family: var(--mono);
-		font-size: 0.62rem;
-		font-weight: 700;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: #78716c;
-	}
-
-	.contents-score {
-		font-family: var(--mono);
-		font-weight: 700;
-	}
-
-	.contents-note {
-		margin-top: 1rem;
-		font-family: var(--serif);
-		font-size: 1.15rem;
-		line-height: 1.35;
-		font-style: italic;
-		color: #44403c;
-	}
-
 	.hero-cluster {
 		position: relative;
-		min-height: 34rem;
+		min-height: 36rem;
 	}
 
 	.hero-photo {
@@ -460,20 +464,20 @@
 		position: absolute;
 		left: 0.45rem;
 		bottom: 0.45rem;
-		background: rgba(255, 255, 255, 0.94);
-		padding: 0.18rem 0.4rem;
-		font-family: var(--mono);
-		font-size: 0.58rem;
-		letter-spacing: 0.04em;
+		background: rgba(255, 255, 255, 0.96);
+		padding: 0.25rem 0.45rem;
+		font-size: 0.68rem;
+		font-weight: 700;
+		letter-spacing: 0.03em;
 		text-transform: uppercase;
-		color: #57534e;
+		color: #44403c;
 	}
 
 	.hero-photo-main {
 		left: 20%;
 		top: 1rem;
 		width: 56%;
-		height: 30rem;
+		height: 31rem;
 		transform: rotate(-1deg);
 		z-index: 2;
 	}
@@ -496,44 +500,16 @@
 		z-index: 3;
 	}
 
-	.headline-panel {
-		position: absolute;
-		z-index: 6;
-		left: 4%;
-		top: 0;
-		background: rgba(255, 255, 255, 0.97);
-		border: 1px solid var(--ink);
-		box-shadow: 7px 7px 0 var(--oxblood);
-		padding: 0.85rem 1rem 0.7rem;
-	}
-
-	.headline-panel strong {
-		display: block;
-		font-family: var(--serif);
-		font-size: clamp(2.6rem, 7vw, 4.8rem);
-		line-height: 0.85;
-		font-weight: 700;
-		letter-spacing: -0.04em;
-		text-transform: uppercase;
-	}
-
-	.headline-panel span {
-		font-family: var(--script);
-		font-size: clamp(1.8rem, 4vw, 2.6rem);
-		line-height: 1;
-		color: var(--red);
-	}
-
 	.hero-stamp {
 		position: absolute;
 		z-index: 7;
-		right: 4%;
-		bottom: 18%;
-		width: 6rem;
-		height: 6rem;
+		right: 1%;
+		bottom: 27%;
+		width: 6.25rem;
+		height: 6.25rem;
 		border: 3px solid var(--red);
 		border-radius: 999px;
-		background: rgba(255, 255, 255, 0.95);
+		background: rgba(255, 255, 255, 0.96);
 		color: var(--red);
 		display: grid;
 		place-content: center;
@@ -543,15 +519,15 @@
 
 	.hero-stamp strong {
 		font-family: var(--serif);
-		font-size: 2.2rem;
+		font-size: 2.35rem;
 		line-height: 0.85;
+		font-weight: 850;
 	}
 
 	.hero-stamp small {
-		font-family: var(--mono);
-		font-size: 0.58rem;
-		font-weight: 700;
-		letter-spacing: 0.1em;
+		font-size: 0.65rem;
+		font-weight: 800;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
 	}
 
@@ -561,63 +537,61 @@
 		display: flex;
 		gap: 0.55rem;
 		align-items: flex-start;
-		max-width: 13rem;
+		max-width: 13.5rem;
 	}
 
 	.annotation > div {
 		background: #fff;
 		border: 1px solid var(--ink);
 		box-shadow: 4px 4px 0 rgba(28, 25, 23, 0.16);
-		padding: 0.65rem 0.75rem;
+		padding: 0.7rem 0.8rem;
 	}
 
 	.annotation strong {
 		display: block;
 		font-family: var(--serif);
-		font-size: 1.08rem;
-		line-height: 1.05;
+		font-size: 1.15rem;
+		line-height: 1.08;
+		font-weight: 800;
 	}
 
 	.annotation p {
 		margin: 0.35rem 0 0;
-		font-family: var(--mono);
-		font-size: 0.64rem;
+		font-size: 0.78rem;
+		font-weight: 650;
 		line-height: 1.45;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		color: #57534e;
+		color: #44403c;
 	}
 
 	.annotation em {
 		color: var(--red);
 		font-style: normal;
-		font-weight: 700;
+		font-weight: 800;
 	}
 
 	.pin {
 		flex: 0 0 auto;
-		width: 1.55rem;
-		height: 1.55rem;
+		width: 1.65rem;
+		height: 1.65rem;
 		border: 2px solid #fff;
 		border-radius: 999px;
 		background: var(--red);
 		color: #fff;
 		display: grid;
 		place-items: center;
-		font-family: var(--mono);
-		font-size: 0.72rem;
-		font-weight: 700;
+		font-size: 0.8rem;
+		font-weight: 800;
 		box-shadow: 0 4px 12px rgba(28, 25, 23, 0.2);
 	}
 
 	.annotation-1 {
-		left: 52%;
-		top: 28%;
+		left: 47%;
+		bottom: 2%;
 	}
 
 	.annotation-2 {
 		left: 1%;
-		bottom: 3%;
+		bottom: 2%;
 	}
 
 	.annotation-3 {
@@ -625,128 +599,197 @@
 		top: 24%;
 	}
 
-	.section-head {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 2rem;
+	.contents-deconstruct {
+		display: grid;
+		grid-template-columns: minmax(18rem, 0.82fr) minmax(0, 1.18fr);
+		gap: 2.75rem;
+		align-items: start;
 		border-top: 2px solid var(--ink);
-		padding-top: 1rem;
-		margin-bottom: 1.25rem;
+		padding-top: 1.5rem;
 	}
 
+	.contents-panel h2,
+	.deconstruct-head h2,
 	.section-head h2 {
+		margin: 0;
 		font-family: var(--serif);
-		font-size: clamp(2rem, 5vw, 3.2rem);
-		line-height: 0.95;
-		font-weight: 600;
+		font-size: clamp(2.1rem, 3.6vw, 2.85rem);
+		line-height: 0.98;
+		font-weight: 800;
 		letter-spacing: -0.025em;
-		text-transform: none;
 	}
 
-	.section-head p {
-		max-width: 28rem;
-		margin: 0;
-		font-size: 0.92rem;
-		line-height: 1.55;
+	.contents-panel ol {
+		list-style: none;
+		margin: 1rem 0 0;
+		padding: 0;
+	}
+
+	.contents-panel li {
+		border-bottom: 1px solid #d6d3d1;
+	}
+
+	.contents-panel a {
+		display: grid;
+		grid-template-columns: 2.2rem 1fr auto;
+		gap: 0.7rem;
+		align-items: baseline;
+		padding: 0.9rem 0;
+	}
+
+	.contents-panel a:hover .contents-name {
+		color: var(--red);
+		text-decoration: underline;
+		text-underline-offset: 0.2rem;
+	}
+
+	.contents-rank {
+		font-size: 0.82rem;
+		font-weight: 800;
+		color: var(--red);
+	}
+
+	.contents-name {
+		font-family: var(--serif);
+		font-size: 1.8rem;
+		line-height: 0.98;
+		font-weight: 750;
+		text-transform: capitalize;
+	}
+
+	.contents-name small {
+		display: block;
+		margin-top: 0.35rem;
+		font-family: var(--sans);
+		font-size: 0.74rem;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
 		color: #57534e;
 	}
 
-	.deconstruct-grid {
+	.contents-score {
+		font-size: 1.05rem;
+		font-weight: 800;
+	}
+
+	.contents-note {
+		margin-top: 1.1rem;
+		font-size: 1rem;
+		line-height: 1.6;
+		font-weight: 550;
+		color: #44403c;
+	}
+
+	.deconstruct-head p,
+	.section-head p {
+		max-width: 32rem;
+		margin: 0.65rem 0 0;
+		font-size: 1rem;
+		line-height: 1.6;
+		font-weight: 550;
+		color: #44403c;
+	}
+
+	.deconstruct-list {
+		margin-top: 1rem;
+	}
+
+	.deconstruct-list article {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
+		grid-template-columns: 3.25rem 1fr;
 		gap: 1rem;
-	}
-
-	.deconstruct-grid article {
-		border-top: 4px solid var(--ink);
+		border-top: 1px solid #d6d3d1;
 		background: #fff;
-		padding: 1rem;
+		padding: 1.1rem 1rem;
 	}
 
-	.deconstruct-grid article:nth-child(2) {
-		border-top-color: var(--red);
+	.deconstruct-list article:first-child {
+		border-top: 4px solid var(--ink);
+	}
+
+	.deconstruct-list article:nth-child(2) {
+		border-left: 4px solid var(--red);
 	}
 
 	.deconstruct-number {
 		font-family: var(--serif);
-		font-size: 2.6rem;
+		font-size: 2.7rem;
 		line-height: 0.9;
+		font-weight: 850;
 		color: var(--red);
 	}
 
 	.deconstruct-type {
-		margin: 0.7rem 0 0;
-		font-family: var(--mono);
-		font-size: 0.64rem;
-		font-weight: 700;
-		letter-spacing: 0.14em;
+		margin: 0;
+		font-size: 0.74rem;
+		font-weight: 800;
+		letter-spacing: 0.12em;
 		text-transform: uppercase;
-		color: #78716c;
-	}
-
-	.deconstruct-grid h3 {
-		margin: 0.25rem 0 0;
-		font-family: var(--serif);
-		font-size: 2rem;
-		line-height: 0.95;
-		font-weight: 600;
-		text-transform: capitalize;
-	}
-
-	.deconstruct-grid article > p:not(.deconstruct-type) {
-		margin: 0.7rem 0 0;
-		font-size: 0.92rem;
-		line-height: 1.55;
 		color: #57534e;
 	}
 
+	.deconstruct-list h3 {
+		margin: 0.25rem 0 0;
+		font-family: var(--serif);
+		font-size: 2.15rem;
+		line-height: 0.98;
+		font-weight: 800;
+		text-transform: capitalize;
+	}
+
+	.deconstruct-note {
+		margin: 0.65rem 0 0;
+		font-size: 1rem;
+		line-height: 1.6;
+		font-weight: 550;
+		color: #44403c;
+	}
+
 	.search-line {
-		margin-top: 1rem;
-		border-left: 3px solid var(--red);
-		padding-left: 0.75rem;
+		margin-top: 0.9rem;
+		border-left: 4px solid var(--red);
+		padding-left: 0.8rem;
 	}
 
 	.search-line strong {
 		display: block;
 		font-family: var(--serif);
-		font-size: 1.15rem;
+		font-size: 1.25rem;
+		font-weight: 800;
 	}
 
 	.search-line span {
 		display: block;
-		margin-top: 0.3rem;
-		font-family: var(--mono);
-		font-size: 0.66rem;
-		line-height: 1.45;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		color: #57534e;
+		margin-top: 0.25rem;
+		font-size: 0.9rem;
+		font-weight: 650;
+		line-height: 1.5;
+		color: #44403c;
 	}
 
 	.search-line em {
 		color: var(--red);
 		font-style: normal;
-		font-weight: 700;
+		font-weight: 800;
 	}
 
 	.deconstruct-actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.6rem 1rem;
+		gap: 0.65rem 1rem;
 		align-items: center;
-		margin-top: 1rem;
+		margin-top: 0.95rem;
 	}
 
 	.deconstruct-actions button {
-		border: 1px solid var(--ink);
+		border: 2px solid var(--ink);
 		background: var(--ink);
 		color: #fff;
-		padding: 0.45rem 0.7rem;
-		font-family: var(--mono);
-		font-size: 0.66rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
+		padding: 0.5rem 0.75rem;
+		font-size: 0.78rem;
+		font-weight: 800;
+		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		cursor: pointer;
 	}
@@ -757,12 +800,25 @@
 	}
 
 	.deconstruct-actions a {
-		font-family: var(--mono);
-		font-size: 0.66rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
+		font-size: 0.82rem;
+		font-weight: 800;
+		letter-spacing: 0.05em;
 		text-transform: uppercase;
 		color: var(--red);
+	}
+
+	.section-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 2rem;
+		border-top: 2px solid var(--ink);
+		padding-top: 1.25rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.section-head p {
+		margin-top: 0;
 	}
 
 	.cluster-wall {
@@ -780,20 +836,19 @@
 	}
 
 	.decoder {
-		max-width: 36rem;
+		max-width: 38rem;
 		margin-inline: auto;
 		border: 1px solid #e7e5e4;
 		background: #fffbeb;
-		padding: 1.5rem;
+		padding: 1.6rem;
 		box-shadow: 0 12px 30px rgba(28, 25, 23, 0.08);
 	}
 
 	.decoder-label {
 		margin: 0;
-		font-family: var(--mono);
-		font-size: 0.68rem;
-		font-weight: 700;
-		letter-spacing: 0.16em;
+		font-size: 0.78rem;
+		font-weight: 800;
+		letter-spacing: 0.14em;
 		text-transform: uppercase;
 		color: var(--red);
 	}
@@ -801,16 +856,17 @@
 	.decoder h2 {
 		margin: 0.4rem 0 0;
 		font-family: var(--serif);
-		font-size: 2.4rem;
-		line-height: 0.95;
-		font-weight: 600;
+		font-size: 2.55rem;
+		line-height: 0.98;
+		font-weight: 800;
 	}
 
 	.decoder-intro {
 		margin: 0.75rem 0 0;
-		font-size: 0.92rem;
-		line-height: 1.55;
-		color: #57534e;
+		font-size: 1rem;
+		line-height: 1.6;
+		font-weight: 550;
+		color: #44403c;
 	}
 
 	.band-list,
@@ -824,52 +880,59 @@
 		display: flex;
 		align-items: baseline;
 		gap: 0.75rem;
-		padding: 0.55rem 0;
+		padding: 0.6rem 0;
 		border-bottom: 1px solid #fde68a;
-		font-size: 0.88rem;
-		line-height: 1.5;
-		color: #57534e;
+		font-size: 0.96rem;
+		line-height: 1.55;
+		font-weight: 550;
+		color: #44403c;
 	}
 
 	.band-pill {
-		flex: 0 0 7rem;
+		flex: 0 0 7.5rem;
 		border-radius: 999px;
-		padding: 0.18rem 0.55rem;
+		padding: 0.22rem 0.55rem;
 		text-align: center;
-		font-size: 0.72rem;
-		font-weight: 700;
+		font-size: 0.78rem;
+		font-weight: 800;
 	}
 
 	.decoder h3 {
 		margin: 1.5rem 0 0;
-		font-family: var(--mono);
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.14em;
+		font-size: 0.82rem;
+		font-weight: 800;
+		letter-spacing: 0.12em;
 		text-transform: uppercase;
 	}
 
 	.signal-list li {
-		padding: 0.35rem 0;
-		font-size: 0.88rem;
-		line-height: 1.5;
-		color: #57534e;
+		padding: 0.4rem 0;
+		font-size: 0.96rem;
+		line-height: 1.55;
+		font-weight: 550;
+		color: #44403c;
 	}
 
 	.decoder-link {
 		margin-top: 1rem;
-		font-size: 0.88rem;
-		color: #57534e;
+		font-size: 0.96rem;
+		font-weight: 550;
+		color: #44403c;
 	}
 
 	.decoder-link a {
-		font-weight: 700;
+		font-weight: 800;
 		color: var(--red);
 	}
 
-	@media (max-width: 900px) {
-		.hero-spread {
+	@media (max-width: 980px) {
+		.lead-story,
+		.contents-deconstruct {
 			grid-template-columns: 1fr;
+		}
+
+		.lead-rank {
+			margin-top: 1.4rem;
 		}
 
 		.cluster-wall {
@@ -883,9 +946,13 @@
 	}
 
 	@media (max-width: 640px) {
-		.folio span:nth-child(2),
-		.issue {
-			display: none;
+		.lead-story {
+			gap: 1.5rem;
+			padding-top: 1.25rem;
+		}
+
+		.lead-copy h1 {
+			font-size: clamp(3.4rem, 16vw, 4.8rem);
 		}
 
 		.hero-cluster {
@@ -911,7 +978,7 @@
 		}
 
 		.annotation {
-			max-width: 10.5rem;
+			max-width: 11rem;
 		}
 
 		.annotation-1 {
@@ -923,15 +990,23 @@
 			top: 18%;
 		}
 
+		.contents-deconstruct {
+			gap: 2.25rem;
+		}
+
+		.deconstruct-list article {
+			grid-template-columns: 2.6rem 1fr;
+			padding-inline: 0.8rem;
+		}
+
 		.section-head {
 			display: block;
 		}
 
 		.section-head p {
-			margin-top: 0.6rem;
+			margin-top: 0.65rem;
 		}
 
-		.deconstruct-grid,
 		.cluster-wall {
 			grid-template-columns: 1fr;
 		}

@@ -12,17 +12,17 @@
 			content="Bias: fashion trend forecasting. Scores trends from TikTok, runway, resale, editorial and more, and projects when each one will peak."
 		/>
 		<title>Bias: Fashion Trend Forecasting</title>
-		<link rel="preload" as="image" href="/loader.webp" fetchpriority="high" />
+		<link rel="preload" as="image" href="/loader.webp" media="(max-width: 767px)" fetchpriority="high" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Pinyon+Script&family=Space+Mono:wght@400;700&display=swap"
+			href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600..900;1,9..144,600..900&display=swap"
 			rel="stylesheet"
 		/>
 		<style>
-			/* First-paint loader styles (see the #app-loading block in the
-			   body below). Plain CSS on purpose: it must paint before the
-			   app bundle and its stylesheet load. */
+			/* First-paint loader styles. Plain CSS on purpose: it must paint
+			   before the app bundle and its stylesheet load. Mobile keeps the
+			   reference image. Desktop gets a simple clothes rail. */
 			#app-loading {
 				position: fixed;
 				inset: 0;
@@ -30,16 +30,17 @@
 				display: grid;
 				place-items: center;
 				overflow: hidden;
-				background: #e9e7e2;
+				background: #fafaf9;
+				color: #1c1917;
 			}
-			.app-loading-stage {
+			.app-loading-mobile {
 				position: relative;
 				height: 100dvh;
 				width: min(100vw, calc(100dvh * 900 / 1593));
 				overflow: hidden;
 				background: #e9e7e2;
 			}
-			.app-loading-stage img {
+			.app-loading-mobile img {
 				position: absolute;
 				inset: 0;
 				width: 100%;
@@ -55,30 +56,35 @@
 				width: 92%;
 				transform: translateX(-50%);
 				text-align: center;
-				color: #1c1917;
 			}
-			.app-loading-copy h1 {
+			.app-loading-copy h1,
+			.app-loading-desktop h1 {
 				margin: 0;
-				font-family: 'Bodoni Moda', Didot, Georgia, serif;
-				font-size: clamp(42px, 11vw, 76px);
+				font-family: 'Fraunces', Georgia, serif;
 				line-height: 0.9;
-				font-weight: 600;
+				font-weight: 850;
 				letter-spacing: -0.035em;
 			}
-			.app-loading-copy h1 span {
-				font-family: 'Pinyon Script', 'Snell Roundhand', cursive;
+			.app-loading-copy h1 {
+				font-size: clamp(42px, 11vw, 76px);
+			}
+			.app-loading-copy h1 span,
+			.app-loading-desktop h1 span {
 				color: #b51f24;
-				font-weight: 400;
-				letter-spacing: 0;
+				font-style: italic;
+				font-weight: 800;
+			}
+			.app-loading-copy p,
+			.app-loading-desktop p {
+				font-family: 'Archivo', Arial, sans-serif;
+				font-weight: 800;
+				letter-spacing: 0.12em;
+				text-transform: uppercase;
+				color: #44403c;
 			}
 			.app-loading-copy p {
 				margin: 16px 0 0;
-				font-family: 'Space Mono', ui-monospace, monospace;
-				font-size: clamp(10px, 2.6vw, 13px);
-				font-weight: 700;
-				letter-spacing: 0.14em;
-				text-transform: uppercase;
-				color: #57534e;
+				font-size: clamp(12px, 2.6vw, 14px);
 			}
 			.app-loading-spinner {
 				position: absolute;
@@ -102,59 +108,119 @@
 				transform-origin: 50% 34px;
 				animation: app-loading-fade 1s linear infinite;
 			}
-			.app-loading-spinner span:nth-child(1) {
-				transform: rotate(0deg);
-				animation-delay: -0.875s;
+			.app-loading-spinner span:nth-child(1) { transform: rotate(0deg); animation-delay: -0.875s; }
+			.app-loading-spinner span:nth-child(2) { transform: rotate(45deg); animation-delay: -0.75s; }
+			.app-loading-spinner span:nth-child(3) { transform: rotate(90deg); animation-delay: -0.625s; }
+			.app-loading-spinner span:nth-child(4) { transform: rotate(135deg); animation-delay: -0.5s; }
+			.app-loading-spinner span:nth-child(5) { transform: rotate(180deg); animation-delay: -0.375s; }
+			.app-loading-spinner span:nth-child(6) { transform: rotate(225deg); animation-delay: -0.25s; }
+			.app-loading-spinner span:nth-child(7) { transform: rotate(270deg); animation-delay: -0.125s; }
+			.app-loading-spinner span:nth-child(8) { transform: rotate(315deg); animation-delay: 0s; }
+			.app-loading-desktop {
+				display: none;
+				width: min(920px, calc(100vw - 64px));
+				text-align: center;
 			}
-			.app-loading-spinner span:nth-child(2) {
-				transform: rotate(45deg);
-				animation-delay: -0.75s;
+			.app-loading-eyebrow {
+				margin: 0 0 18px;
+				font-family: 'Archivo', Arial, sans-serif;
+				font-size: 13px;
+				font-weight: 800;
+				letter-spacing: 0.18em;
+				text-transform: uppercase;
+				color: #b51f24;
 			}
-			.app-loading-spinner span:nth-child(3) {
-				transform: rotate(90deg);
-				animation-delay: -0.625s;
+			.app-loading-desktop h1 {
+				font-size: clamp(56px, 6.5vw, 88px);
 			}
-			.app-loading-spinner span:nth-child(4) {
-				transform: rotate(135deg);
-				animation-delay: -0.5s;
+			.app-loading-rail {
+				position: relative;
+				height: 150px;
+				margin: 42px auto 30px;
+				border-top: 5px solid #1c1917;
 			}
-			.app-loading-spinner span:nth-child(5) {
-				transform: rotate(180deg);
-				animation-delay: -0.375s;
+			.app-loading-rail::before,
+			.app-loading-rail::after {
+				content: '';
+				position: absolute;
+				top: -5px;
+				width: 5px;
+				height: 150px;
+				background: #1c1917;
 			}
-			.app-loading-spinner span:nth-child(6) {
-				transform: rotate(225deg);
-				animation-delay: -0.25s;
+			.app-loading-rail::before { left: 0; }
+			.app-loading-rail::after { right: 0; }
+			.app-loading-hangers {
+				display: flex;
+				justify-content: space-evenly;
+				align-items: flex-start;
+				padding: 0 54px;
+			margin-top: -9px;
 			}
-			.app-loading-spinner span:nth-child(7) {
-				transform: rotate(270deg);
-				animation-delay: -0.125s;
+			.app-loading-hanger {
+				width: 92px;
+				height: 112px;
+				transform-origin: 50% 4px;
+				animation: app-loading-sway 1.8s ease-in-out infinite alternate;
 			}
-			.app-loading-spinner span:nth-child(8) {
-				transform: rotate(315deg);
-				animation-delay: 0s;
+			.app-loading-hanger:nth-child(2) { animation-delay: -0.45s; }
+			.app-loading-hanger:nth-child(3) { animation-delay: -0.9s; }
+			.app-loading-hanger:nth-child(4) { animation-delay: -1.35s; }
+			.app-loading-hanger path {
+				fill: none;
+				stroke: #1c1917;
+				stroke-width: 5;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+			.app-loading-hanger .accent { stroke: #b51f24; }
+			.app-loading-progress {
+				width: 280px;
+				height: 6px;
+				margin: 0 auto 20px;
+				overflow: hidden;
+				background: #e7e5e4;
+			}
+			.app-loading-progress span {
+				display: block;
+				width: 38%;
+				height: 100%;
+				background: #b51f24;
+				animation: app-loading-slide 1.15s ease-in-out infinite alternate;
+			}
+			.app-loading-desktop p {
+				margin: 0;
+				font-size: 14px;
 			}
 			@keyframes app-loading-fade {
-				0% {
-					opacity: 1;
-				}
-				100% {
-					opacity: 0.18;
-				}
+				0% { opacity: 1; }
+				100% { opacity: 0.18; }
+			}
+			@keyframes app-loading-sway {
+				from { transform: rotate(-2.5deg); }
+				to { transform: rotate(2.5deg); }
+			}
+			@keyframes app-loading-slide {
+				from { transform: translateX(-10%); }
+				to { transform: translateX(175%); }
+			}
+			@media (min-width: 768px) {
+				.app-loading-mobile { display: none; }
+				.app-loading-desktop { display: block; }
 			}
 			@media (prefers-reduced-motion: reduce) {
-				.app-loading-spinner span {
+				.app-loading-spinner span,
+				.app-loading-hanger,
+				.app-loading-progress span {
 					animation: none;
-					opacity: 0.75;
 				}
+				.app-loading-spinner span { opacity: 0.75; }
 			}
 		</style>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
-		<!-- First-paint loader: the app renders nothing until its first
-		     page load resolves, so without this the page sits blank white.
-		     This static block paints immediately and is removed by the
+		<!-- First-paint loader: paints immediately and is removed by the
 		     layout once the app mounts. -->
 		<div
 			id="app-loading"
@@ -162,16 +228,30 @@
 			aria-live="polite"
 			aria-label="Rolling out the rack.... Inspecting this week's trends."
 		>
-			<section class="app-loading-stage">
+			<section class="app-loading-mobile" aria-hidden="true">
 				<img src="/loader.webp" alt="" fetchpriority="high" />
 				<div class="app-loading-copy">
 					<h1>Rolling out<br /><span>the rack....</span></h1>
 					<p>Inspecting this week's trends</p>
 				</div>
-				<div class="app-loading-spinner" aria-hidden="true">
+				<div class="app-loading-spinner">
 					<span></span><span></span><span></span><span></span>
 					<span></span><span></span><span></span><span></span>
 				</div>
+			</section>
+			<section class="app-loading-desktop" aria-hidden="true">
+				<p class="app-loading-eyebrow">Bias / The Trend File</p>
+				<h1>Rolling out <span>the rack</span></h1>
+				<div class="app-loading-rail">
+					<div class="app-loading-hangers">
+						<svg class="app-loading-hanger" viewBox="0 0 100 120"><path d="M50 8a10 10 0 1 1 10 10c-6 0-10 4-10 10v8" /><path d="M50 36 8 78h84L50 36Z" /></svg>
+						<svg class="app-loading-hanger" viewBox="0 0 100 120"><path class="accent" d="M50 8a10 10 0 1 1 10 10c-6 0-10 4-10 10v8" /><path class="accent" d="M50 36 8 78h84L50 36Z" /></svg>
+						<svg class="app-loading-hanger" viewBox="0 0 100 120"><path d="M50 8a10 10 0 1 1 10 10c-6 0-10 4-10 10v8" /><path d="M50 36 8 78h84L50 36Z" /></svg>
+						<svg class="app-loading-hanger" viewBox="0 0 100 120"><path d="M50 8a10 10 0 1 1 10 10c-6 0-10 4-10 10v8" /><path d="M50 36 8 78h84L50 36Z" /></svg>
+					</div>
+				</div>
+				<div class="app-loading-progress"><span></span></div>
+				<p>Inspecting this week's trends</p>
 			</section>
 		</div>
 		<div style="display: contents">%sveltekit.body%</div>

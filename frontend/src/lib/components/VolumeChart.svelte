@@ -74,7 +74,7 @@
 		</p>
 	</div>
 {:else}
-	<p class="rounded-xl border border-stone-200 bg-white p-5 text-sm text-stone-500 shadow-sm">
+	<p class="rounded-xl border border-stone-200 bg-white p-5 text-sm text-stone-600 shadow-sm">
 		Weekly volumes are not available from the backend for this trend yet.
 	</p>
 {/if}
