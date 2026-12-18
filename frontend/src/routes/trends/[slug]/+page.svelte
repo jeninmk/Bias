@@ -101,7 +101,7 @@
 									href={photo.articleUrl}
 									target="_blank"
 									rel="noreferrer"
-									class="font-medium text-rose-900 hover:underline"
+									class="font-semibold text-rose-900 hover:underline"
 								>
 									{photo.articleTitle}
 								</a>
@@ -156,7 +156,7 @@
 				{/if}
 				<div class="score-panel px-5 py-3 text-center">
 					<p class="score-number">{trend.score.trendScore}</p>
-					<p class="mt-1 text-[11px] uppercase tracking-wide text-stone-500">Trend Score</p>
+					<p class="mt-1 text-[11px] uppercase tracking-wide text-stone-600">Trend Score</p>
 				</div>
 			</div>
 		</section>
@@ -199,7 +199,7 @@
 		<!-- Score breakdown -->
 		<section>
 			<h2 class="section-title">Score breakdown</h2>
-			<p class="mt-1 text-sm text-stone-500">
+			<p class="mt-1 text-sm text-stone-600">
 				Each component is scored 0 to 100, then combined into the Trend Score.
 			</p>
 			<div class="data-panel mt-4 grid gap-x-8 gap-y-6 p-5 sm:grid-cols-2">
@@ -228,7 +228,7 @@
 		<!-- Weekly curve -->
 		<section>
 			<h2 class="section-title">Weekly volume</h2>
-			<p class="mt-1 text-sm text-stone-500">
+			<p class="mt-1 text-sm text-stone-600">
 				Raw weekly mentions and searches. Latest week {trend.latestWeekVolume.toLocaleString()} vs
 				{trend.previousWeekVolume.toLocaleString()} the week before.
 			</p>
@@ -240,7 +240,7 @@
 		<!-- Source breakdown -->
 		<section>
 			<h2 class="section-title">Which sources are driving it</h2>
-			<p class="mt-1 text-sm text-stone-500">
+			<p class="mt-1 text-sm text-stone-600">
 				Cross-source confirmation is the strongest signal: the more categories independently
 				observing a trend, the more real it is.
 			</p>
@@ -248,7 +248,7 @@
 				<div class="data-panel mt-4 overflow-x-auto">
 					<table class="w-full min-w-[640px] text-left text-sm">
 						<thead>
-							<tr class="border-b border-stone-200 text-xs uppercase tracking-wide text-stone-500">
+							<tr class="border-b border-stone-200 text-xs uppercase tracking-wide text-stone-600">
 								<th class="px-4 py-3 font-semibold">Source category</th>
 								<th class="px-4 py-3 font-semibold">Sources</th>
 								<th class="px-4 py-3 font-semibold">Volume</th>
@@ -260,7 +260,7 @@
 							{#each detail.breakdown as b (b.category)}
 								<tr class="border-b border-stone-100 last:border-0">
 									<td class="px-4 py-3 font-semibold">{CATEGORY_LABELS[b.category] ?? b.category}</td>
-									<td class="px-4 py-3 text-stone-500">{b.sources.join(', ')}</td>
+									<td class="px-4 py-3 text-stone-600">{b.sources.join(', ')}</td>
 									<td class="px-4 py-3">{b.volume.toLocaleString()}</td>
 									<td class="px-4 py-3">{Math.round(b.volumeShare * 100)}%</td>
 									<td class="px-4 py-3">
@@ -272,11 +272,11 @@
 					</table>
 				</div>
 			{:else}
-				<p class="data-panel mt-4 p-5 text-sm text-stone-500">
+				<p class="data-panel mt-4 p-5 text-sm text-stone-600">
 					Per-source breakdown is not available from the backend for this trend yet.
 				</p>
 			{/if}
-			<p class="mt-3 text-xs text-stone-500">
+			<p class="mt-3 text-xs text-stone-600">
 				Data as of {asOfLabel} · v1 seed data, curated. See the methodology page for limitations.
 			</p>
 		</section>
@@ -285,13 +285,13 @@
 
 <style>
 	.trend-report {
-		--editorial-serif: 'Bodoni Moda', Didot, Georgia, serif;
-		--editorial-mono: 'Space Mono', ui-monospace, monospace;
+		--editorial-serif: 'Fraunces', Georgia, serif;
+		--editorial-sans: 'Archivo', Arial, sans-serif;
 	}
 
 	.back-link {
-		font-family: var(--editorial-mono);
-		font-size: 0.72rem;
+		font-family: var(--editorial-sans);
+		font-size: 0.82rem;
 		font-weight: 700;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
@@ -309,11 +309,12 @@
 	}
 
 	.photo-credit {
-		font-family: var(--editorial-mono);
-		font-size: 0.68rem;
+		font-family: var(--editorial-sans);
+		font-size: 0.78rem;
+		font-weight: 700;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
-		color: #78716c;
+		color: #57534e;
 	}
 
 	.report-header {
@@ -323,12 +324,12 @@
 
 	.eyebrow,
 	.panel-label {
-		font-family: var(--editorial-mono);
-		font-size: 0.72rem;
+		font-family: var(--editorial-sans);
+		font-size: 0.82rem;
 		font-weight: 700;
 		letter-spacing: 0.16em;
 		text-transform: uppercase;
-		color: #78716c;
+		color: #57534e;
 	}
 
 	.panel-label-red {
@@ -339,7 +340,7 @@
 		font-family: var(--editorial-serif);
 		font-size: clamp(3rem, 8vw, 5.5rem);
 		line-height: 0.9;
-		font-weight: 600;
+		font-weight: 800;
 		letter-spacing: -0.035em;
 	}
 
@@ -353,7 +354,7 @@
 		font-family: var(--editorial-serif);
 		font-size: 3rem;
 		line-height: 0.9;
-		font-weight: 600;
+		font-weight: 800;
 	}
 
 	.data-panel {
@@ -370,7 +371,7 @@
 		font-family: var(--editorial-serif);
 		font-size: 2rem;
 		line-height: 1;
-		font-weight: 600;
+		font-weight: 800;
 		letter-spacing: -0.02em;
 	}
 
@@ -378,11 +379,11 @@
 		font-family: var(--editorial-serif);
 		font-size: 1.35rem;
 		line-height: 1;
-		font-weight: 600;
+		font-weight: 800;
 	}
 
 	.signal-value {
-		font-family: var(--editorial-mono);
+		font-family: var(--editorial-sans);
 		font-weight: 700;
 	}
 

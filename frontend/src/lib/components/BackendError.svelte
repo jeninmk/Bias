@@ -8,7 +8,7 @@
 	<p class="mt-2 text-sm leading-relaxed text-stone-700">
 		{message} Start the FastAPI server and reload this page.
 	</p>
-	<p class="mt-1 font-mono text-xs text-stone-500">
+	<p class="mt-1 font-mono text-xs text-stone-600">
 		Expected API base: {apiBase}
 	</p>
 </div>

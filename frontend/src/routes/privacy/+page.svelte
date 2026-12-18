@@ -7,7 +7,7 @@
 			sources, and it is built to work without collecting anything about the people who visit
 			it.
 		</p>
-		<p class="mt-3 text-xs text-stone-500">Last updated: December 6, 2026</p>
+		<p class="mt-3 text-xs text-stone-600">Last updated: December 6, 2026</p>
 	</section>
 
 	<section>
@@ -52,7 +52,7 @@
 			Questions about this policy can be raised with the site owner through the Bias GitHub
 			repository at
 			<a
-				class="font-medium text-rose-900 underline"
+				class="font-semibold text-rose-900 underline"
 				href="https://github.com/jeninmk/Bias"
 				target="_blank"
 				rel="noreferrer">github.com/jeninmk/Bias</a
