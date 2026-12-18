@@ -39,11 +39,12 @@ kept in the repo as legacy and is not served.
 ### `frontend/` — SvelteKit (Svelte 5) + TypeScript + Tailwind
 
 A thin display layer. It holds no secrets and no scoring logic; it
-fetches ranked trends, trend detail, colors, and methodology from the
-backend API. The backend base URL comes from the public env var
-`PUBLIC_API_URL` (default `http://localhost:8000` for local dev).
-If the backend is unreachable, pages show an empty state and tell the
-reader to start the API server. Hosted on Cloudflare Pages (free tier).
+fetches ranked trends, trend detail, colors, and methodology from
+same-origin `/api/*` in production. The Cloudflare Worker proxies
+allowlisted public GET reads to Render and Workers Cache serves the
+last snapshot while refreshing it in the background, so visitors do
+not wait for the free backend to wake. Local development uses
+`PUBLIC_API_URL` (default `http://localhost:8000`).
 
 ### `backend/` — FastAPI (Python 3.12) + Pydantic + SQLAlchemy
 
