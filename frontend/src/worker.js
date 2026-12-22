@@ -250,11 +250,20 @@ function buildMeta(pagePath, trendData, env) {
  * @param {WorkerEnv} env
  */
 async function fetchTrendPage(request, slug, env) {
-	const assetUrl = new URL('/index.html', request.url);
-	const asset = await env.ASSETS.fetch(new Request(assetUrl, request));
+	// The SPA shell is served at "/" — requesting "/index.html" makes the
+	// assets binding 307-redirect, which would leave us with an empty,
+	// already-consumed body.
+	const assetUrl = new URL('/', request.url);
+	const asset = await env.ASSETS.fetch(new Request(assetUrl));
 	const html = await asset.text();
 	if (!html.includes(META_PLACEHOLDER)) {
-		return asset;
+		// Older deploys without the placeholder (or a non-HTML answer):
+		// serve what we have. The body was already consumed above, so
+		// rebuild the response from the text rather than reusing `asset`.
+		return new Response(html, {
+			status: asset.status,
+			headers: { 'Content-Type': 'text/html; charset=utf-8' }
+		});
 	}
 
 	const data = await fetchUpstreamJson(`/api/trends/${slug}`, env);

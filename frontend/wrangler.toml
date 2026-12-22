@@ -3,9 +3,10 @@
 #
 # The dashboard Git-connected flow builds `frontend/` and runs
 # `npx wrangler deploy` from there. Static assets keep SPA fallback.
-# Only /api/* and /trends/* run the Worker first; /api/* proxies
-# allowlisted GET reads to Render and Workers Cache serves the last
-# snapshot while refreshing, /trends/* gets route-specific <head> meta
+# Only /api/*, /img/*, and /trends/* run the Worker first; /api/*
+# proxies allowlisted GET reads to Render and Workers Cache serves the
+# last snapshot while refreshing, /img/* proxies allowlisted cover
+# images from magazine CDNs, /trends/* gets route-specific <head> meta
 # injected into the SPA shell from the cached trend snapshot.
 name = "bias"
 main = "src/worker.js"
@@ -15,7 +16,7 @@ compatibility_date = "2026-11-23"
 directory = "./build"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*", "/trends/*"]
+run_worker_first = ["/api/*", "/img/*", "/trends/*"]
 
 [cache]
 enabled = true
