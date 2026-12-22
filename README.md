@@ -9,11 +9,16 @@ A forecasting website that scores fashion trends from many sources and projects 
 - **Frontend:** SvelteKit (Svelte 5) + TypeScript + Tailwind CSS — `frontend/`
 - **Backend:** FastAPI (Python 3.12) + Pydantic + SQLAlchemy — `backend/`
 - **Database:** PostgreSQL (Neon in production, SQLite for local dev)
-- **Hosting:** Cloudflare Pages (frontend) + Render (backend)
-- **Ingestion:** GitHub Actions weekly cron
+- **Hosting:** Cloudflare Worker (static assets + edge-cached API snapshots + cover image proxy) — `frontend/src/worker.js`; Render (backend)
+- **Ingestion:** GitHub Actions cron (Sundays + Wednesdays)
+- **SEO:** per-route meta and Open Graph tags injected at the edge for
+  crawlers (`<!--bias:meta-->` in `app.html`), `<svelte:head>` for
+  in-app navigation, build-time `sitemap.xml`/`robots.txt`
+  (`frontend/scripts/build-seo.mjs`), optional cookieless Cloudflare
+  Web Analytics via the `VITE_CF_BEACON_TOKEN` build variable.
 
-The v1 app (Next.js 14, `src/`) is kept in the repo as legacy and is
-not served. See [docs/architecture.md](docs/architecture.md) for the
+The v1 app (Next.js 14) lives on the `legacy-v1` branch and is not
+served. See [docs/architecture.md](docs/architecture.md) for the
 system design, [docs/deploy.md](docs/deploy.md) for hosting setup,
 and [docs/security.md](docs/security.md) for where secrets live.
 

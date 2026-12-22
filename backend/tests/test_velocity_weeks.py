@@ -22,7 +22,7 @@ from app.engine import score_trends
 from app.engine.score import MIN_OBSERVATIONS_TO_RANK, parse_timestamp
 from app.engine.types import Observation
 
-SEED_PATH = Path(__file__).resolve().parent.parent.parent / "src" / "data" / "seed-observations.json"
+SEED_PATH = Path(__file__).resolve().parent.parent / "data" / "seed-observations.json"
 
 
 def make_obs(

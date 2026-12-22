@@ -26,6 +26,11 @@ const isLocalDev =
 
 export const API_BASE = isLocalDev ? (env.PUBLIC_API_URL ?? 'http://localhost:8000') : '';
 
+/** The site's public origin, used to build canonical URLs in head tags.
+ * Empty during any server-side rendering (there is none in this static
+ * build, but svelte-check needs the guard). */
+export const SITE_ORIGIN = typeof window === 'undefined' ? '' : window.location.origin;
+
 export type ApiResult<T> = { data: T | null; error: string | null };
 
 /** Recursively convert snake_case keys to camelCase. The backend's

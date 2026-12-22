@@ -4,6 +4,15 @@
 	export let data: PageData;
 </script>
 
+<svelte:head>
+	<title>Methodology — how Bias scores trends · Bias</title>
+	<meta
+		name="description"
+		content="How Bias works: the Trend Score formula (velocity, volume, breadth, sentiment, resale, authority), the 17 source categories, lifecycle stages, and peak forecasting."
+	/>
+	<link rel="canonical" href="{data.origin}/methodology" />
+</svelte:head>
+
 <div class="space-y-10">
 	<section>
 		<p class="text-xs font-semibold uppercase tracking-widest text-rose-900">How it works</p>

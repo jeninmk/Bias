@@ -1,7 +1,8 @@
 # Bias — Deploy guide (v2)
 
-Stack: SvelteKit frontend on Cloudflare Pages, FastAPI backend on
-Render, PostgreSQL on Neon, GitHub Actions for scheduled ingestion.
+Stack: SvelteKit frontend on a Cloudflare Worker (static assets plus
+edge-cached API snapshots), FastAPI backend on Render, PostgreSQL on
+Neon, GitHub Actions for scheduled ingestion.
 All three hosts have free tiers. Do the steps in order: database
 first, then backend, then frontend, then the scheduled job.
 
@@ -51,23 +52,53 @@ first, then backend, then frontend, then the scheduled job.
    inactivity, so the first request after a while is slow — that
    is the price of free.
 
-## 3. Frontend — Cloudflare Pages (SvelteKit)
+## 3. Frontend — Cloudflare Worker (SvelteKit static build)
+
+The site is **not** on Pages. A Cloudflare Worker serves the static
+SvelteKit build (Workers Static Assets with SPA fallback) and adds
+three edge behaviors on top, all defined in `frontend/src/worker.js`
+and `frontend/wrangler.toml`:
+
+- **Snapshot API** (`/api/*`): allowlisted public GET reads are proxied
+  to Render with Workers Cache in front (6 h fresh, 7-day
+  stale-while-revalidate). A cron trigger warms every snapshot path
+  hourly, so visitors almost never wait for the sleeping Render
+  instance. `/api/health` is answered at the edge without touching
+  Render.
+- **Meta injection** (`/trends/*`): the static shell contains a
+  `<!--bias:meta-->` placeholder; document requests get route-specific
+  title/description/canonical/OG tags built from the cached snapshot,
+  so crawlers and social scrapers see real per-trend metadata despite
+  the SPA fallback.
+- **Cover image proxy** (`/img/`): magazine-CDN cover photos are
+  fetched and cached at the edge for a year, subject to the
+  `IMAGE_HOSTS` allowlist. This is not an open proxy — add new cover
+  hosts to both `src/lib/trends.ts` and `worker.js` (a unit test
+  fails when they drift apart).
+
+Setup:
 
 1. At [dash.cloudflare.com](https://dash.cloudflare.com) → Workers
-   & Pages → Create → Pages → connect the `jeninmk/Bias` repo.
+   & Pages → Create → **import a repository** → connect
+   `jeninmk/Bias` (Git-connected Worker build).
 2. Settings:
-   - Framework preset: **SvelteKit**
    - Root directory: `frontend/`
    - Build command: `npm run build`
-   - Build output directory: `build`
-     (SvelteKit with `adapter-static` outputs to `build/`.)
+   - Deploy command: `npx wrangler deploy`
    - Node version: 20
-3. Set this env var in the Pages dashboard:
-   - `PUBLIC_API_URL` — the Render service URL from step 2
-     (e.g. `https://bias-api.onrender.com`). This is a public
-     address, not a secret.
-4. Deploy. Note the Pages URL, e.g. `https://bias.pages.dev`.
-5. Go back to Render and set `FRONTEND_ORIGIN` to that Pages URL,
+   The build runs `scripts/build-seo.mjs` first (npm `prebuild`),
+   which fetches the live trends list and writes `sitemap.xml` and
+   `robots.txt` into `static/`. If the API is unreachable the build
+   still succeeds with static routes only.
+3. Runtime vars live in `wrangler.toml` `[vars]`
+   (`API_ORIGIN`, `PUBLIC_ORIGIN`) — no dashboard env vars are
+   required for the API. To enable analytics, add
+   `VITE_CF_BEACON_TOKEN` as a **build variable** (Settings → Build)
+   with the token from the Cloudflare dashboard's Web Analytics
+   section; without it the snippet is omitted.
+4. Deploy. Note the workers.dev URL, e.g.
+   `https://bias.jeninmk.workers.dev`.
+5. Go back to Render and set `FRONTEND_ORIGIN` to that URL,
    then redeploy the backend so CORS allows the live frontend.
 
 ## 4. Scheduled ingestion — GitHub Actions
@@ -86,12 +117,17 @@ first, then backend, then frontend, then the scheduled job.
 
 ## 5. Verify the whole thing
 
-1. Open the Cloudflare Pages URL. The home page should list the
+1. Open the workers.dev URL. The home page should list the
    12 seeded trends ranked by score (polka dots at the top).
 2. Open a trend detail page; the score breakdown and forecast
-   should render.
-3. `GET <render-url>/health` should return ok.
-4. After the first scheduled ingestion, new editorial observations
+   should render. View the page source (or `curl` the URL) — the
+   `<head>` should contain trend-specific `<title>`, description,
+   canonical, and OG tags injected by the Worker.
+3. `GET <workers-url>/api/health` returns `{"status":"ok"}` from the
+   edge; `GET <render-url>/health` returns ok from the backend.
+4. `GET <workers-url>/sitemap.xml` lists every trend URL;
+   `robots.txt` points at it.
+5. After the first scheduled ingestion, new editorial observations
    should appear in the database and the scores should move.
 
 ## Notes and limits
@@ -100,9 +136,14 @@ first, then backend, then frontend, then the scheduled job.
   through the Cloudflare Worker's same-origin `/api/*` snapshot proxy:
   Workers Cache serves the last trend snapshot immediately, refreshes
   it in the background after six hours, and a Worker cron warms the
-  snapshot paths every six hours. The first fill after a deploy can
-  still wait for Render to wake. Ingest endpoints are not proxied.
-- Cloudflare Pages free tier is generous and has no such spin-down.
+  snapshot paths every hour, so the cache is at most one hour old.
+  Ingest endpoints are not proxied. `/api/health` is answered at the
+  edge and never wakes Render.
+- If even the hourly-warm cache is not fast enough, keep the Render
+  instance awake with a free external pinger (e.g. cron-job.org or
+  UptimeRobot) hitting `GET <render-url>/health` every ~10 minutes.
+  That removes cold starts entirely — free, and Render tolerates it —
+  at the cost of constant free-tier compute usage.
 - Neon free tier includes a small amount of storage and compute;
   plenty for this workload.
 - If you ever want the frontend on GitHub Pages instead, SvelteKit

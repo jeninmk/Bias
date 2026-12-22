@@ -3,8 +3,10 @@
 #
 # The dashboard Git-connected flow builds `frontend/` and runs
 # `npx wrangler deploy` from there. Static assets keep SPA fallback.
-# Only /api/* runs the Worker first; it proxies allowlisted GET reads
-# to Render and Workers Cache serves the last snapshot while refreshing.
+# Only /api/* and /trends/* run the Worker first; /api/* proxies
+# allowlisted GET reads to Render and Workers Cache serves the last
+# snapshot while refreshing, /trends/* gets route-specific <head> meta
+# injected into the SPA shell from the cached trend snapshot.
 name = "bias"
 main = "src/worker.js"
 compatibility_date = "2026-11-23"
@@ -13,7 +15,7 @@ compatibility_date = "2026-11-23"
 directory = "./build"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/trends/*"]
 
 [cache]
 enabled = true
@@ -21,9 +23,14 @@ enabled = true
 [vars]
 API_ORIGIN = "https://bias-api-t76p.onrender.com"
 PUBLIC_ORIGIN = "https://bias.jeninmk.workers.dev"
+# Analytics: set VITE_CF_BEACON_TOKEN as a build variable in the Cloudflare
+# dashboard (Workers & Pages → your project → Settings → Build). Vite reads
+# it at build time, so it cannot live in [vars]. Without it the analytics
+# snippet is omitted from the build.
 
-# Warm or refresh snapshots every six hours. A stale request returns
+# Warm or refresh snapshots every hour. A stale request returns
 # immediately and triggers background revalidation, so visitors do not
-# wait for the sleeping Render backend.
+# wait for the sleeping Render backend, and the cache is at most one
+# hour old when ingestion publishes new rankings.
 [triggers]
-crons = ["17 */6 * * *"]
+crons = ["23 * * * *"]

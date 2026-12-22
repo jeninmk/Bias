@@ -16,7 +16,22 @@
 	afterNavigate(() => {
 		firstLoadDone = true;
 	});
+
+	// Cloudflare Web Analytics (cookieless, free). The beacon token is a
+	// build-time env var set in the Cloudflare dashboard — when it is not
+	// set (local dev), the snippet is omitted entirely.
+	const beaconToken = import.meta.env.VITE_CF_BEACON_TOKEN as string | undefined;
 </script>
+
+<svelte:head>
+	{#if beaconToken}
+		<script
+			defer
+			src="https://static.cloudflareinsights.com/beacon.min.js"
+			data-cf-beacon={JSON.stringify({ token: beaconToken })}
+		></script>
+	{/if}
+</svelte:head>
 
 <div class="min-h-screen bg-stone-50 text-stone-900 antialiased">
 	<header class="border-b border-stone-200 bg-white">

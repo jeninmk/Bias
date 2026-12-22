@@ -13,12 +13,27 @@
 	} from '$lib/trends';
 	import type { CoverImage } from '$lib/types';
 	import ColorSwatch from '$lib/components/ColorSwatch.svelte';
+	import { proxyImageUrl } from '$lib/img';
+	import { page } from '$app/stores';
 	import type { PageData } from './$types';
 
 	export let data: PageData;
 
 	$: detail = data.detail;
 	$: trend = detail?.trend;
+	$: metaDescription = !trend
+		? 'Bias fashion trend report.'
+		: `${trend.canonicalAttribute} — ${trend.attributeType} trend scored ${trend.score.trendScore}/100 ` +
+			`(${STAGE_LABELS[trend.stage]?.toLowerCase() ?? trend.stage}). ` +
+			(trend.forecast.weeksToPeak === 0
+				? 'Projected to have peaked. '
+				: `Projected to peak in ${trend.forecast.peakWindowStartWeeks}–${trend.forecast.peakWindowEndWeeks} weeks. `) +
+			`Tracked from ${trend.sourceCategories.length} signal source${
+				trend.sourceCategories.length === 1 ? '' : 's'
+			}.`;
+	$: metaImage = !trend
+		? `${data.origin}/og-default.png`
+		: (proxyImageUrl(trend.coverImage?.imageUrl) ?? `${data.origin}/og-default.png`);
 	$: band = trend ? bandForScore(trend.score.trendScore) : null;
 	$: curated = trend ? (CURATED_COVERS[trend.canonicalAttribute] ?? []) : [];
 	// Curated photos first (2 to 3 per trend, each from a different
@@ -29,13 +44,13 @@
 			? []
 			: curated.length > 0
 				? curated.map((c) => ({
-						imageUrl: c.imageUrl,
+						imageUrl: proxyImageUrl(c.imageUrl) ?? c.imageUrl,
 						source: c.source,
 						articleUrl: null,
 						articleTitle: null
 					}))
 				: trend.coverImage
-					? [trend.coverImage]
+					? [{ ...trend.coverImage, imageUrl: proxyImageUrl(trend.coverImage.imageUrl) ?? trend.coverImage.imageUrl }]
 					: [];
 	$: peakLabel = !trend
 		? ''
@@ -55,6 +70,22 @@
 				? `${staying.weeksInTop10} ${staying.weeksInTop10 === 1 ? 'week' : 'weeks'} in the Top 10`
 				: null;
 </script>
+
+<svelte:head>
+	{#if trend}
+		<title>{trend.canonicalAttribute} — Trend Score {trend.score.trendScore}/100 · Bias</title>
+	{:else}
+		<title>Trend report · Bias</title>
+	{/if}
+	<meta name="description" content={metaDescription} />
+	<link rel="canonical" href="{data.origin}/trends/{$page.params.slug}" />
+	<meta property="og:type" content="article" />
+	<meta property="og:title" content={trend ? `${trend.canonicalAttribute} — Bias trend report` : 'Bias trend report'} />
+	<meta property="og:description" content={metaDescription} />
+	<meta property="og:url" content="{data.origin}/trends/{$page.params.slug}" />
+	<meta property="og:image" content={metaImage} />
+	<meta name="twitter:card" content="summary_large_image" />
+</svelte:head>
 
 <div class="trend-report space-y-10">
 	<a href="/" class="back-link">Back to the rack</a>

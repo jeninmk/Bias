@@ -4,7 +4,7 @@ Run from ``backend/``:
 
     python scripts/seed_db.py
 
-This loads ``../src/data/seed-observations.json`` (433 observations,
+This loads ``../backend/data/seed-observations.json`` (433 observations,
 12 trends) into the DB and computes/stores trend scores. Idempotent:
 re-running replaces the seed observations (matched by id) and
 recomputes all scores.

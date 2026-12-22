@@ -1,6 +1,7 @@
 <script lang="ts">
 	import BackendError from '$lib/components/BackendError.svelte';
 	import TrendCover from '$lib/components/TrendCover.svelte';
+	import { proxyImageUrl } from '$lib/img';
 	import {
 		CURATED_COVERS,
 		SCORE_BANDS,
@@ -27,7 +28,8 @@
 
 	function coverFor(canonicalAttribute: string | undefined) {
 		if (!canonicalAttribute) return null;
-		return CURATED_COVERS[canonicalAttribute]?.[0] ?? null;
+		const cover = CURATED_COVERS[canonicalAttribute]?.[0] ?? null;
+		return cover ? { ...cover, imageUrl: proxyImageUrl(cover.imageUrl) ?? cover.imageUrl } : null;
 	}
 
 	let copiedKeyword = '';
@@ -44,6 +46,25 @@
 		}
 	}
 </script>
+
+<svelte:head>
+	<title>{featured ? `${featured.canonicalAttribute} is No. 01 — ` : ''}Bias: The Trend File</title>
+	<meta
+		name="description"
+		content="Bias scores fashion trends — colors, patterns, silhouettes, items, fabrics, aesthetics — from editorial, search, video, celebrity, and resale signals, and projects when each one will peak."
+	/>
+	<link rel="canonical" href="{data.origin}/" />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="Bias" />
+	<meta property="og:title" content="Bias: The Trend File" />
+	<meta
+		property="og:description"
+		content="Fashion trend forecasting: every trend scored 0–100 from live signals, with a projected peak window."
+	/>
+	<meta property="og:url" content="{data.origin}/" />
+	<meta property="og:image" content="{data.origin}/og-default.png" />
+	<meta name="twitter:card" content="summary_large_image" />
+</svelte:head>
 
 <div class="trend-file space-y-12">
 	{#if data.error && !featured}

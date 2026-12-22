@@ -29,7 +29,7 @@ from app.engine.lifecycle import StageInputs
 from app.engine.score import parse_timestamp
 from app.engine.types import Observation, PriceData
 
-SEED_PATH = Path(__file__).resolve().parent.parent.parent / "src" / "data" / "seed-observations.json"
+SEED_PATH = Path(__file__).resolve().parent.parent / "data" / "seed-observations.json"
 
 # (canonical attribute, expected score, expected stage) from the v1 report.
 EXPECTED = [

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bias.jeninmk.workers.dev/sitemap.xml

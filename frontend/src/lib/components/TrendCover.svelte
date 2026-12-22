@@ -11,6 +11,7 @@
 	} from '$lib/trends';
 	import type { CoverImage, ScoredTrend } from '$lib/types';
 	import ColorSwatch from '$lib/components/ColorSwatch.svelte';
+	import { proxyImageUrl } from '$lib/img';
 
 	export let trend: ScoredTrend;
 	export let rank: number;
@@ -22,13 +23,13 @@
 	$: photos =
 		curated.length > 0
 			? curated.map((c) => ({
-					imageUrl: c.imageUrl,
+					imageUrl: proxyImageUrl(c.imageUrl) ?? c.imageUrl,
 					source: c.source,
 					articleUrl: null,
 					articleTitle: null
 				}))
 			: trend.coverImage
-				? [trend.coverImage]
+				? [{ ...trend.coverImage, imageUrl: proxyImageUrl(trend.coverImage.imageUrl) ?? trend.coverImage.imageUrl }]
 				: [];
 	$: isColor = trend.attributeType === 'color';
 	$: hex = COLOR_HEX[trend.canonicalAttribute];

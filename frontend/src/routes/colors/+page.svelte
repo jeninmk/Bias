@@ -13,6 +13,15 @@
 	export let data: PageData;
 </script>
 
+<svelte:head>
+	<title>The palette — color trend intelligence · Bias</title>
+	<meta
+		name="description"
+		content="Color trend forecasting: which colors are emerging, rising, and peaking, scored from runway, editorial, search, and resale signals."
+	/>
+	<link rel="canonical" href="{data.origin}/colors" />
+</svelte:head>
+
 <div class="space-y-10">
 	<section>
 		<p class="text-xs font-semibold uppercase tracking-widest text-rose-900">Color intelligence</p>

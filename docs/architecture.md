@@ -94,7 +94,7 @@ hardcoded in the workflow.
    confidence, forecast. Scores are stored in `TrendScore`.
 3. The frontend fetches the stored scores and renders ranking,
    detail, colors, and methodology pages.
-4. The seed dataset (`src/data/seed-observations.json`, 433
+4. The seed dataset (`backend/data/seed-observations.json`, 433
    observations across 12 trends) is the stand-in until live
    collectors run; `backend` ships a seed script for it.
 

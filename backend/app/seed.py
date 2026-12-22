@@ -1,4 +1,4 @@
-"""Seed loader: loads ``src/data/seed-observations.json`` into the DB
+"""Seed loader: loads ``backend/data/seed-observations.json`` into the DB
 and computes/stores trend scores.
 
 Usage:
@@ -23,9 +23,7 @@ from .engine.types import Observation as EngineObservation, PriceData
 from .models import IngestionRun, Observation, TrendScore, TrendSnapshot
 
 SEED_PATH = (
-    Path(__file__).resolve().parent.parent.parent
-    / "src"
-    / "data"
+    Path(__file__).resolve().parent.parent / "data"
     / "seed-observations.json"
 )
 

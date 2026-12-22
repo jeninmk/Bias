@@ -22,7 +22,7 @@ cp .env.example .env   # then fill in INGEST_KEY at minimum
 
 ## Seed the database
 
-Loads `../src/data/seed-observations.json` (433 observations, 12 trends)
+Loads `../backend/data/seed-observations.json` (433 observations, 12 trends)
 and computes/stores trend scores:
 
 ```bash

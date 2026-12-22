@@ -17,6 +17,7 @@
     "build": "vite build && cp build/200.html build/index.html",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "dev": "vite dev",
+    "prebuild": "node scripts/build-seo.mjs",
     "preview": "vite preview",
     "test:worker": "node --test worker.test.mjs"
   },
