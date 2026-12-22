@@ -67,3 +67,6 @@ backend/.env
 *.sqlite3
 .mypy_cache/
 .ruff_cache/
+
+# wrangler local dev state
+.wrangler/
