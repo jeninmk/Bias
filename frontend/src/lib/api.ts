@@ -18,7 +18,7 @@
  * backend's wire format.
  */
 import { env } from '$env/dynamic/public';
-import type { ScoredTrend, SourceBreakdown, TrendDetail, WeeklyVolume } from './types';
+import type { LifecycleStage, ScoredTrend, SourceBreakdown, TrendDetail, WeeklyVolume } from './types';
 
 const isLocalDev =
 	typeof window !== 'undefined' &&
@@ -168,4 +168,72 @@ export async function fetchColors(): Promise<ApiResult<ScoredTrend[]>> {
  * page renders its built-in copy and ignores the error. */
 export async function fetchMethodology(): Promise<ApiResult<Record<string, unknown>>> {
 	return getJson<Record<string, unknown>>('/api/methodology');
+}
+
+export interface IssueTrend {
+	rank: number;
+	canonicalAttribute: string;
+	attributeType: string;
+	trendScore: number;
+	stage: LifecycleStage;
+}
+
+export interface Issue {
+	date: string;
+	trends: IssueTrend[];
+}
+
+/** GET /api/issues: the weekly archive — every stored ranking, newest first.
+ * NOTE: getJson has already converted the response to camelCase. */
+export async function fetchIssues(): Promise<ApiResult<Issue[]>> {
+	const { data, error } = await getJson<unknown>('/api/issues');
+	if (error || !data) return { data: null, error };
+	const envelope = data as Record<string, unknown>;
+	const issues = asArray<Record<string, unknown>>(envelope, 'issues');
+	return {
+		data: issues.map((issue) => ({
+			date: String(issue.date ?? ''),
+			trends: asArray<Record<string, unknown>>(issue, 'trends').map((trend) => ({
+				rank: Number(trend.rank ?? 0),
+				canonicalAttribute: String(trend.canonicalAttribute ?? ''),
+				attributeType: String(trend.attributeType ?? ''),
+				trendScore: Number(trend.trendScore ?? 0),
+				stage: String(trend.stage ?? 'emerging') as LifecycleStage
+			}))
+		})),
+		error: null
+	};
+}
+
+export interface Accuracy {
+	trendsTracked: number;
+	forecastsEvaluated: number;
+	withinWindow: number;
+	accuracyPct: number | null;
+	avgAbsPeakErrorWeeks: number | null;
+	trackedSince: string | null;
+	note: string;
+}
+
+/** GET /api/accuracy: frozen forecasts vs. what actually happened.
+ * NOTE: getJson has already converted the response to camelCase. */
+export async function fetchAccuracy(): Promise<ApiResult<Accuracy>> {
+	const { data, error } = await getJson<unknown>('/api/accuracy');
+	if (error || !data) return { data: null, error };
+	const obj = data as Record<string, unknown>;
+	return {
+		data: {
+			trendsTracked: Number(obj.trendsTracked ?? 0),
+			forecastsEvaluated: Number(obj.forecastsEvaluated ?? 0),
+			withinWindow: Number(obj.withinWindow ?? 0),
+			accuracyPct: obj.accuracyPct === null || obj.accuracyPct === undefined ? null : Number(obj.accuracyPct),
+			avgAbsPeakErrorWeeks:
+				obj.avgAbsPeakErrorWeeks === null || obj.avgAbsPeakErrorWeeks === undefined
+					? null
+					: Number(obj.avgAbsPeakErrorWeeks),
+			trackedSince: obj.trackedSince === null || obj.trackedSince === undefined ? null : String(obj.trackedSince),
+			note: String(obj.note ?? '')
+		},
+		error: null
+	};
 }

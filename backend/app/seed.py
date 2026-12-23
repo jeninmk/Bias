@@ -117,6 +117,16 @@ def compute_and_store_scores(db: Session, engine_obs: list[EngineObservation]) -
                 stage=t.stage,
                 snapshot_date=snapshot_date,
                 computed_at=now,
+                # Freeze the forecast with the snapshot so accuracy can
+                # be judged against what was predicted at the time.
+                forecast_json=json.dumps(
+                    {
+                        "weeks_to_peak": t.forecast.weeks_to_peak,
+                        "peak_window_start_weeks": t.forecast.peak_window_start_weeks,
+                        "peak_window_end_weeks": t.forecast.peak_window_end_weeks,
+                        "estimated_peak_score": t.forecast.estimated_peak_score,
+                    }
+                ),
             )
         )
     db.commit()

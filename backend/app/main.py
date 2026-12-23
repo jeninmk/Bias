@@ -26,7 +26,8 @@ message, not an error.
 
 from __future__ import annotations
 
-from datetime import datetime
+import json
+from datetime import datetime, timedelta
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -57,10 +58,14 @@ from .models import (
     TrendSnapshot,
 )
 from .schemas import (
+    AccuracyOut,
     ColorTrendOut,
     CoverImageOut,
     ForecastOut,
     IngestOut,
+    IssueOut,
+    IssueTrendOut,
+    IssuesListOut,
     SourceBreakdownOut,
     StayingPowerOut,
     TrendDetailOut,
@@ -465,6 +470,101 @@ def list_sources():
         "enabled_count": sum(1 for source in SOURCE_REGISTRY if source.enabled),
         "sources": [source.public_dict() for source in SOURCE_REGISTRY],
     }
+
+
+@app.get("/api/issues", response_model=IssuesListOut)
+def list_issues(db: Session = Depends(get_db)):
+    """Weekly archive: every stored ranking, newest issue first.
+
+    Backed by ``trend_snapshots`` (one row per trend per scoring date),
+    which is written every time scores are recomputed after ingestion.
+    """
+    rows = (
+        db.query(TrendSnapshot)
+        .order_by(TrendSnapshot.snapshot_date.desc(), TrendSnapshot.rank)
+        .all()
+    )
+    by_date: dict[object, list[IssueTrendOut]] = {}
+    for row in rows:
+        by_date.setdefault(row.snapshot_date, []).append(
+            IssueTrendOut(
+                rank=row.rank,
+                canonical_attribute=row.canonical_attribute,
+                attribute_type=row.attribute_type,
+                trend_score=row.trend_score,
+                stage=row.stage,
+            )
+        )
+    return IssuesListOut(
+        issues=[IssueOut(date=str(day), trends=trends) for day, trends in by_date.items()]
+    )
+
+
+@app.get("/api/accuracy", response_model=AccuracyOut)
+def forecast_accuracy(db: Session = Depends(get_db)):
+    """Forecast track record: frozen predictions vs. what happened.
+
+    Every snapshot since forecast tracking started stores the forecast
+    made at that time in ``forecast_json``. The actual peak of a trend
+    is the snapshot date where its score was highest. A prediction
+    "hits" when the actual peak falls inside the predicted peak window
+    (snapshot date + start..end weeks). Only snapshots made BEFORE the
+    actual peak are evaluated — hindsight predictions are not counted.
+    """
+    rows = (
+        db.query(TrendSnapshot)
+        .filter(TrendSnapshot.forecast_json.isnot(None))
+        .order_by(TrendSnapshot.snapshot_date)
+        .all()
+    )
+    by_trend: dict[str, list[TrendSnapshot]] = {}
+    for row in rows:
+        by_trend.setdefault(row.canonical_attribute, []).append(row)
+
+    evaluated = 0
+    within_window = 0
+    errors: list[float] = []
+    dates: list[object] = []
+    for trend_rows in by_trend.values():
+        dates.extend(row.snapshot_date for row in trend_rows)
+        peak_row = max(trend_rows, key=lambda r: r.trend_score)
+        peak_date = peak_row.snapshot_date
+        for row in trend_rows:
+            if row.snapshot_date >= peak_date or not row.forecast_json:
+                continue
+            try:
+                forecast = json.loads(row.forecast_json)
+            except (TypeError, ValueError):
+                continue
+            start = forecast.get("peak_window_start_weeks")
+            end = forecast.get("peak_window_end_weeks")
+            weeks_to_peak = forecast.get("weeks_to_peak")
+            if start is None or end is None or weeks_to_peak is None:
+                continue
+            window_start = row.snapshot_date + timedelta(weeks=int(start))
+            window_end = row.snapshot_date + timedelta(weeks=int(end))
+            evaluated += 1
+            if window_start <= peak_date <= window_end:
+                within_window += 1
+            actual_weeks = (peak_date - row.snapshot_date).days / 7
+            errors.append(abs(actual_weeks - float(weeks_to_peak)))
+
+    tracked_since = str(min(dates)) if dates else None
+    note = (
+        "Forecasts accumulate as weekly ingestion runs; check back as "
+        "trends reach their predicted peaks."
+        if evaluated == 0
+        else "Only snapshots taken before a trend's actual peak are counted."
+    )
+    return AccuracyOut(
+        trends_tracked=len(by_trend),
+        forecasts_evaluated=evaluated,
+        within_window=within_window,
+        accuracy_pct=round(100 * within_window / evaluated, 1) if evaluated else None,
+        avg_abs_peak_error_weeks=round(sum(errors) / len(errors), 1) if errors else None,
+        tracked_since=tracked_since,
+        note=note,
+    )
 
 
 @app.post("/api/ingest/rss", response_model=IngestOut)

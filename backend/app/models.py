@@ -117,6 +117,13 @@ class TrendSnapshot(Base):
     stage = Column(String, nullable=False)
     snapshot_date = Column(Date, nullable=False, index=True)
     computed_at = Column(DateTime(timezone=True), nullable=False)
+    # The forecast as of this scoring event, as a JSON object with the
+    # Forecast shape (weeks_to_peak, peak_window_start_weeks,
+    # peak_window_end_weeks, estimated_peak_score). Null for rows
+    # written before forecast tracking existed. Storing it per snapshot
+    # is what makes "predicted vs. actual" accuracy checks possible
+    # later: the prediction is frozen at the time it was made.
+    forecast_json = Column(Text, nullable=True)
 
 
 class TrendImage(Base):

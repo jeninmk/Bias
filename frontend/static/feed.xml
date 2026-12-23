@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Bias — The Trend File</title>
+    <link>https://bias.jeninmk.workers.dev</link>
+    <description>Fashion trend forecasting: every trend scored 0-100 from live signals, with a projected peak window.</description>
+    <language>en-us</language>
+    <lastBuildDate>Wed, 23 Dec 2026 00:30:45 GMT</lastBuildDate>
+    <item>
+      <title>chocolate brown — Trend Score 65 (rising)</title>
+      <link>https://bias.jeninmk.workers.dev/trends/chocolate-brown</link>
+      <guid>https://bias.jeninmk.workers.dev/trends/chocolate-brown</guid>
+      <pubDate>Sun, 20 Dec 2026 12:30:33 GMT</pubDate>
+    </item>
+    <item>
+      <title>sheer — Trend Score 65 (rising)</title>
+      <link>https://bias.jeninmk.workers.dev/trends/sheer</link>
+      <guid>https://bias.jeninmk.workers.dev/trends/sheer</guid>
+      <pubDate>Sun, 20 Dec 2026 12:30:33 GMT</pubDate>
+    </item>
+    <item>
+      <title>leopard print — Trend Score 64 (rising)</title>
+      <link>https://bias.jeninmk.workers.dev/trends/leopard-print</link>
+      <guid>https://bias.jeninmk.workers.dev/trends/leopard-print</guid>
+      <pubDate>Sun, 20 Dec 2026 12:30:33 GMT</pubDate>
+    </item>
+    <item>
+      <title>oxblood — Trend Score 64 (rising)</title>
+      <link>https://bias.jeninmk.workers.dev/trends/oxblood</link>
+      <guid>https://bias.jeninmk.workers.dev/trends/oxblood</guid>
+      <pubDate>Sun, 20 Dec 2026 12:30:33 GMT</pubDate>
+    </item>
+    <item>
+      <title>ballet flats — Trend Score 61 (rising)</title>
+      <link>https://bias.jeninmk.workers.dev/trends/ballet-flats</link>
+      <guid>https://bias.jeninmk.workers.dev/trends/ballet-flats</guid>
+      <pubDate>Sun, 20 Dec 2026 12:30:33 GMT</pubDate>
+    </item>
+    <item>
+      <title>denim — Trend Score 61 (emerging)</title>
+      <link>https://bias.jeninmk.workers.dev/trends/denim</link>
+      <guid>https://bias.jeninmk.workers.dev/trends/denim</guid>
+      <pubDate>Sun, 20 Dec 2026 12:30:33 GMT</pubDate>
+    </item>
+    <item>
+      <title>navy — Trend Score 60 (emerging)</title>
+      <link>https://bias.jeninmk.workers.dev/trends/navy</link>
+      <guid>https://bias.jeninmk.workers.dev/trends/navy</guid>
+      <pubDate>Sun, 20 Dec 2026 12:30:33 GMT</pubDate>
+    </item>
+    <item>
+      <title>polka dots — Trend Score 60 (emerging)</title>
+      <link>https://bias.jeninmk.workers.dev/trends/polka-dots</link>
+      <guid>https://bias.jeninmk.workers.dev/trends/polka-dots</guid>
+      <pubDate>Sun, 20 Dec 2026 12:30:33 GMT</pubDate>
+    </item>
+    <item>
+      <title>butter yellow — Trend Score 59 (emerging)</title>
+      <link>https://bias.jeninmk.workers.dev/trends/butter-yellow</link>
+      <guid>https://bias.jeninmk.workers.dev/trends/butter-yellow</guid>
+      <pubDate>Sun, 20 Dec 2026 12:30:33 GMT</pubDate>
+    </item>
+    <item>
+      <title>moto jacket — Trend Score 59 (rising)</title>
+      <link>https://bias.jeninmk.workers.dev/trends/moto-jacket</link>
+      <guid>https://bias.jeninmk.workers.dev/trends/moto-jacket</guid>
+      <pubDate>Sun, 20 Dec 2026 12:30:33 GMT</pubDate>
+    </item>
+    <item>
+      <title>quiet luxury — Trend Score 57 (emerging)</title>
+      <link>https://bias.jeninmk.workers.dev/trends/quiet-luxury</link>
+      <guid>https://bias.jeninmk.workers.dev/trends/quiet-luxury</guid>
+      <pubDate>Sun, 20 Dec 2026 12:30:33 GMT</pubDate>
+    </item>
+    <item>
+      <title>maxi skirt — Trend Score 56 (emerging)</title>
+      <link>https://bias.jeninmk.workers.dev/trends/maxi-skirt</link>
+      <guid>https://bias.jeninmk.workers.dev/trends/maxi-skirt</guid>
+      <pubDate>Sun, 20 Dec 2026 12:30:33 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

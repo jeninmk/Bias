@@ -147,3 +147,30 @@ class IngestOut(BaseModel):
     observations_added: int
     status: str
     message: str
+
+
+class IssueTrendOut(BaseModel):
+    rank: int
+    canonical_attribute: str
+    attribute_type: str
+    trend_score: int
+    stage: str
+
+
+class IssueOut(BaseModel):
+    date: str
+    trends: list[IssueTrendOut]
+
+
+class IssuesListOut(BaseModel):
+    issues: list[IssueOut]
+
+
+class AccuracyOut(BaseModel):
+    trends_tracked: int
+    forecasts_evaluated: int
+    within_window: int
+    accuracy_pct: Optional[float] = None
+    avg_abs_peak_error_weeks: Optional[float] = None
+    tracked_since: Optional[str] = None
+    note: str

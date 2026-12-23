@@ -34,6 +34,43 @@
 
 	let copiedKeyword = '';
 
+	// Search + filters for the trend wall below the fold.
+	let query = '';
+	let typeFilter = 'all';
+	let stageFilter = 'all';
+
+	const TYPE_FILTERS = [
+		{ value: 'all', label: 'All types' },
+		{ value: 'color', label: 'Colors' },
+		{ value: 'pattern', label: 'Patterns' },
+		{ value: 'silhouette', label: 'Silhouettes' },
+		{ value: 'item', label: 'Items' },
+		{ value: 'fabric', label: 'Fabrics' },
+		{ value: 'aesthetic', label: 'Aesthetics' }
+	];
+
+	const STAGE_FILTERS = [
+		{ value: 'all', label: 'All stages' },
+		{ value: 'emerging', label: 'Emerging' },
+		{ value: 'rising', label: 'Rising' },
+		{ value: 'peak', label: 'Peak' },
+		{ value: 'declining', label: 'Declining' },
+		{ value: 'dead', label: 'Dead' }
+	];
+
+	$: filtered = rest.filter((trend) => {
+		const q = query.trim().toLowerCase();
+		return (
+			(!q || trend.canonicalAttribute.toLowerCase().includes(q)) &&
+			(typeFilter === 'all' || trend.attributeType === typeFilter) &&
+			(stageFilter === 'all' || trend.stage === stageFilter)
+		);
+	});
+
+	function rankOf(canonicalAttribute: string): number {
+		return ranked.findIndex((t) => t.canonicalAttribute === canonicalAttribute) + 1;
+	}
+
 	async function copyKeyword(keyword: string) {
 		try {
 			await navigator.clipboard.writeText(keyword);
@@ -234,10 +271,53 @@
 					source the look.
 				</p>
 			</div>
+			<div class="filter-bar" role="search">
+				<label class="filter-field filter-query">
+					<span>Search</span>
+					<input
+						type="search"
+						bind:value={query}
+						placeholder="leopard, sheer, blazer…"
+						aria-label="Search trends"
+					/>
+				</label>
+				<label class="filter-field">
+					<span>Type</span>
+					<select bind:value={typeFilter} aria-label="Filter by trend type">
+						{#each TYPE_FILTERS as option (option.value)}
+							<option value={option.value}>{option.label}</option>
+						{/each}
+					</select>
+				</label>
+				<label class="filter-field">
+					<span>Stage</span>
+					<select bind:value={stageFilter} aria-label="Filter by lifecycle stage">
+						{#each STAGE_FILTERS as option (option.value)}
+							<option value={option.value}>{option.label}</option>
+						{/each}
+					</select>
+				</label>
+				<span class="filter-count" aria-live="polite">
+					{filtered.length} of {rest.length}
+				</span>
+			</div>
+			{#if filtered.length === 0}
+				<p class="text-sm font-semibold text-stone-600">
+					No trends match that search. <button
+						type="button"
+						class="text-rose-900 underline underline-offset-2"
+						on:click={() => {
+							query = '';
+							typeFilter = 'all';
+							stageFilter = 'all';
+						}}>Clear filters</button
+					>
+				</p>
+			{/if}
 			<div class="cluster-wall">
-				{#each rest as trend, i (trend.canonicalAttribute)}
-					<div class="wall-item wall-item-{(i % 3) + 1}">
-						<TrendCover {trend} rank={i + 2} />
+				{#each filtered as trend (trend.canonicalAttribute)}
+					<div class="wall-item wall-item-{(filtered.indexOf(trend) % 3) + 1}">
+						<TrendCover {trend} rank={rankOf(trend.canonicalAttribute)} />
 					</div>
 				{/each}
 			</div>
@@ -800,6 +880,66 @@
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
 		gap: 3rem 1.5rem;
+	}
+
+	.filter-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: 0.75rem 1rem;
+		margin-bottom: 1.5rem;
+		border: 1px solid #e7e5e4;
+		background: #fff;
+		padding: 0.85rem 1rem;
+	}
+
+	.filter-field {
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+	}
+
+	.filter-field > span {
+		font-size: 0.68rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: #57534e;
+	}
+
+	.filter-field input,
+	.filter-field select {
+		border: 2px solid #d6d3d1;
+		background: #fafaf9;
+		padding: 0.45rem 0.6rem;
+		font: inherit;
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--ink);
+	}
+
+	.filter-field input:focus,
+	.filter-field select:focus {
+		outline: 2px solid var(--red);
+		outline-offset: 1px;
+		border-color: var(--red);
+	}
+
+	.filter-query {
+		flex: 1 1 14rem;
+	}
+
+	.filter-query input {
+		width: 100%;
+	}
+
+	.filter-count {
+		margin-left: auto;
+		font-size: 0.78rem;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: #57534e;
 	}
 
 	.wall-item-2 {

@@ -45,7 +45,9 @@
 			<nav class="flex items-center gap-5 text-base font-bold">
 				<a href="/" class="hover:text-rose-900">Dashboard</a>
 				<a href="/colors" class="hover:text-rose-900">Colors</a>
+				<a href="/issues" class="hover:text-rose-900">Archive</a>
 				<a href="/methodology" class="hover:text-rose-900">Methodology</a>
+				<a href="/about" class="hover:text-rose-900">About</a>
 			</nav>
 		</div>
 	</header>
@@ -65,7 +67,16 @@
 			<span>
 				Bias scores combine editorial, search, video, celebrity, and other live fashion signals.
 			</span>
-			<span>Not buying advice. Trends are directional, not certain.</span>
+			<span class="flex gap-4">
+				<a href="/feed.xml" class="hover:text-rose-900">RSS</a>
+				<a
+					href="https://github.com/jeninmk/Bias"
+					target="_blank"
+					rel="noreferrer"
+					class="hover:text-rose-900">GitHub</a
+				>
+				<span>Not buying advice.</span>
+			</span>
 		</div>
 	</footer>
 </div>

@@ -83,7 +83,14 @@ export const IMAGE_HOSTS = [
 	'www.yesasia.ru'
 ];
 
-const SNAPSHOT_PATHS = new Set(['/api/trends', '/api/colors', '/api/methodology', '/api/sources']);
+const SNAPSHOT_PATHS = new Set([
+	'/api/trends',
+	'/api/colors',
+	'/api/methodology',
+	'/api/sources',
+	'/api/issues',
+	'/api/accuracy'
+]);
 
 const SITE_TITLE = 'Bias: The Trend File';
 const SITE_DESCRIPTION =
@@ -338,7 +345,14 @@ async function fetchProxiedImage(url) {
 /** @param {WorkerEnv} env */
 async function refreshSnapshots(env) {
 	const publicBase = publicOrigin(env);
-	const paths = ['/api/trends', '/api/colors', '/api/methodology', '/api/sources'];
+	const paths = [
+		'/api/trends',
+		'/api/colors',
+		'/api/methodology',
+		'/api/sources',
+		'/api/issues',
+		'/api/accuracy'
+	];
 
 	// Requesting a stale snapshot returns it immediately and starts the
 	// background refresh. Detail snapshots are warmed from the current
