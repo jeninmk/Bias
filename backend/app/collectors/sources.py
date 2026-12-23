@@ -323,6 +323,48 @@ SOURCE_REGISTRY: tuple[SourceDefinition, ...] = (
         notes="Feed URL resolves but returned zero entries on 2026-12-11.",
         verified_on="2026-12-11",
     ),
+    # Pinterest Trends API: the visual-discovery demand signal. Weekly
+    # search-interest heat per trend keyword; contributes velocity,
+    # breadth, and modest volume. Requires PINTEREST_APP_ID,
+    # PINTEREST_APP_SECRET and an initial PINTEREST_REFRESH_TOKEN on
+    # Render; the collector rotates and persists the refresh token
+    # itself. Observations carry no images by design.
+    SourceDefinition(
+        id="pinterest-trends-growing",
+        name="Pinterest Trends — Rising Searches",
+        homepage_url="https://trends.pinterest.com",
+        feed_url="https://api.pinterest.com/v5/trends/keywords/us/top/growing",
+        category="pinterest",
+        collector="pinterest",
+        authority=0.7,
+        cadence="twice-weekly ingest",
+        enabled=True,
+        access="Pinterest Trends API (OAuth)",
+        notes=(
+            "GET /v5/trends/keywords/us/top/growing: trending searches with "
+            "high recent growth. Filtered against the trend vocabulary; one "
+            "observation per (trend, week) with a per-term 0-1 heat index."
+        ),
+        verified_on="2026-12-22",
+    ),
+    SourceDefinition(
+        id="pinterest-trends-monthly",
+        name="Pinterest Trends — Top Monthly Searches",
+        homepage_url="https://trends.pinterest.com",
+        feed_url="https://api.pinterest.com/v5/trends/keywords/us/top/monthly",
+        category="pinterest",
+        collector="pinterest",
+        authority=0.7,
+        cadence="twice-weekly ingest",
+        enabled=True,
+        access="Pinterest Trends API (OAuth)",
+        notes=(
+            "GET /v5/trends/keywords/us/top/monthly: high-volume searches "
+            "this month. Merged with the growing-trends call by keyword, so "
+            "rising and high-volume terms are both captured."
+        ),
+        verified_on="2026-12-22",
+    ),
 )
 
 

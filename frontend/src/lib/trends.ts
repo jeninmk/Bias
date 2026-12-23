@@ -380,6 +380,48 @@ export const CURATED_COVERS: Record<string, CuratedCover[]> = {
 			source: 'SheerLuxe'
 		}
 	],
+	gingham: [
+		{
+			imageUrl: 'https://media.sheerluxe.com/foItnt7Cvm_e5hTwVDbpJzVETEY=/1600x900/smart/https%3A%2F%2Fsheerluxe.com%2Fsites%2Fsheerluxe%2Ffiles%2Farticles%2F2026%2F04%2Fsite-assets-lg-gingham.jpg',
+			source: 'SheerLuxe'
+		}
+	],
+	'pencil skirt': [
+		{
+			imageUrl: 'https://media.sheerluxe.com/_G8yfZC2-4up-bhTJSxkrIIMmP0=/1600x900/smart/https%3A%2F%2Fsheerluxe.com%2Fsites%2Fsheerluxe%2Ffiles%2Farticles%2F2025%2F09%2Fsl-site-assets-160925-hero-5-trends-to-take-to-the-office.jpg',
+			source: 'SheerLuxe'
+		}
+	],
+	'maxi skirt': [
+		{
+			imageUrl: 'https://media.sheerluxe.com/fkaiYCfQJLpRfNBbp46uG9D1ers=/1600x900/smart/https%3A%2F%2Fsheerluxe.com%2Fsites%2Fsheerluxe%2Ffiles%2Farticles%2F2025%2F05%2Fsl-site-assets-210525-thumb-hero-white-skirts-3-ways.png',
+			source: 'SheerLuxe'
+		}
+	],
+	balletcore: [
+		{
+			imageUrl: 'https://media.sheerluxe.com/7FF5UNxSlCNq6caVq_aQSWHS-9A=/1600x900/smart/https%3A%2F%2Fsheerluxe.com%2Fsites%2Fsheerluxe%2Ffiles%2Farticles%2F2025%2F02%2Fsl-site-assets-060325-hero-the-edit-ballet-core-2.png',
+			source: 'SheerLuxe'
+		}
+	],
+	'office siren': [
+		{
+			imageUrl: 'https://images-prod.dazeddigital.com/720/657-182-720-480/azure/dazed-prod/1370/4/1374008.jpg',
+			source: 'Dazed'
+		}
+	],
+	'zebra print': [
+		{
+			imageUrl: 'https://assets.vogue.com/photos/6ac8fa5575474d35b1affcde/16:9/w_1280,c_limit/100926_zebraoutfitsholding.jpg',
+			source: 'Vogue'
+		}
+	],
+	'coastal grandmother': [
+		{
+			imageUrl: 'https://assets.vogue.com/photos/5ba668444b31c82d20683c2a/16:9/w_1280,c_limit/09_milan_street_style_day_3.jpg',
+			source: 'Vogue'
+		}
+	]
 };
 
 /** Reader-facing sourcing language for the homepage annotations. These

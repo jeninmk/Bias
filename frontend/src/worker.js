@@ -49,6 +49,8 @@ const META_PLACEHOLDER = '<!--bias:meta-->';
  */
 export const IMAGE_HOSTS = [
 	'image-cdn.hypb.st',
+	'assets.vogue.com',
+	'media.sheerluxe.com',
 	'bazaarvietnam.vn',
 	'blushes.ca',
 	'buscandoenelarmario.com',
