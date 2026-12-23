@@ -122,57 +122,49 @@
 
 			<div class="hero-cluster" aria-label="Top three trend photographs">
 				{#if second && coverFor(second.canonicalAttribute)}
+					{@const cover = coverFor(second.canonicalAttribute)}
 					<a
 						class="hero-photo hero-photo-left"
 						href="/trends/{slugify(second.canonicalAttribute)}"
-						aria-label="Open {second.canonicalAttribute}"
+						aria-label="No. 02 trend: {second.canonicalAttribute} — open trend report"
 					>
-						<img src={coverFor(second.canonicalAttribute)?.imageUrl} alt={second.canonicalAttribute} />
-						<span>Photo: {coverFor(second.canonicalAttribute)?.source}</span>
+						<img src={cover?.imageUrl} alt={second.canonicalAttribute} />
+						<span class="rank-chip"><b>No. 02</b> {second.canonicalAttribute}</span>
+						<span class="photo-credit">Photo: {cover?.source}</span>
 					</a>
 				{/if}
 
 				{#if coverFor(featured.canonicalAttribute)}
+					{@const cover = coverFor(featured.canonicalAttribute)}
 					<a
 						class="hero-photo hero-photo-main"
 						href="/trends/{slugify(featured.canonicalAttribute)}"
-						aria-label="Open {featured.canonicalAttribute}"
+						aria-label="No. 01 trend: {featured.canonicalAttribute} — open trend report"
 					>
-						<img
-							src={coverFor(featured.canonicalAttribute)?.imageUrl}
-							alt={featured.canonicalAttribute}
-						/>
-						<span>Photo: {coverFor(featured.canonicalAttribute)?.source}</span>
+						<img src={cover?.imageUrl} alt={featured.canonicalAttribute} />
+						<span class="rank-chip"><b>No. 01</b> {featured.canonicalAttribute}</span>
+						<span class="photo-credit">Photo: {cover?.source}</span>
 					</a>
 				{/if}
 
 				{#if third && coverFor(third.canonicalAttribute)}
+					{@const cover = coverFor(third.canonicalAttribute)}
 					<a
 						class="hero-photo hero-photo-right"
 						href="/trends/{slugify(third.canonicalAttribute)}"
-						aria-label="Open {third.canonicalAttribute}"
+						aria-label="No. 03 trend: {third.canonicalAttribute} — open trend report"
 					>
-						<img src={coverFor(third.canonicalAttribute)?.imageUrl} alt={third.canonicalAttribute} />
-						<span>Photo: {coverFor(third.canonicalAttribute)?.source}</span>
+						<img src={cover?.imageUrl} alt={third.canonicalAttribute} />
+						<span class="rank-chip"><b>No. 03</b> {third.canonicalAttribute}</span>
+						<span class="photo-credit">Photo: {cover?.source}</span>
 					</a>
 				{/if}
 
-				<div class="hero-stamp">
+				<div class="hero-stamp" aria-hidden="true">
 					<small>No. 01</small>
 					<strong>{featured.score.trendScore}</strong>
 					<small>{bandForScore(featured.score.trendScore).label}</small>
 				</div>
-
-				{#each deconstructed as trend, i (trend.canonicalAttribute)}
-					{@const suggestion = searchSuggestionFor(trend.canonicalAttribute)}
-					<div class="annotation annotation-{i + 1}">
-						<span class="pin">{i + 1}</span>
-						<div>
-							<strong>{suggestion.prompt}</strong>
-							<p>Try searching <em>{suggestion.keyword}</em></p>
-						</div>
-					</div>
-				{/each}
 			</div>
 		</section>
 
@@ -481,7 +473,7 @@
 		display: block;
 	}
 
-	.hero-photo span {
+	.hero-photo .photo-credit {
 		position: absolute;
 		left: 0.45rem;
 		bottom: 0.45rem;
@@ -494,38 +486,68 @@
 		color: #44403c;
 	}
 
+	/* Rank chip: makes the bulletin-board hierarchy unambiguous —
+	   every photo says which rank it holds and what trend it shows. */
+	.rank-chip {
+		position: absolute;
+		left: 0.45rem;
+		top: 0.45rem;
+		z-index: 5;
+		display: flex;
+		align-items: baseline;
+		gap: 0.4rem;
+		background: rgba(255, 255, 255, 0.96);
+		border: 2px solid var(--ink);
+		padding: 0.3rem 0.5rem;
+		font-size: 0.72rem;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		text-transform: capitalize;
+		color: var(--ink);
+	}
+
+	.rank-chip b {
+		background: var(--red);
+		color: #fff;
+		padding: 0.12rem 0.32rem;
+		font-size: 0.66rem;
+		letter-spacing: 0.08em;
+	}
+
 	.hero-photo-main {
-		left: 20%;
-		top: 1rem;
-		width: 56%;
-		height: 31rem;
+		left: 22%;
+		top: 0;
+		width: 54%;
+		height: 32rem;
 		transform: rotate(-1deg);
 		z-index: 2;
 	}
 
 	.hero-photo-left {
 		left: 0;
-		top: 8rem;
-		width: 34%;
-		height: 19rem;
+		top: 10rem;
+		width: 32%;
+		height: 18rem;
 		transform: rotate(-4deg);
 		z-index: 3;
 	}
 
 	.hero-photo-right {
 		right: 0;
-		top: 4.5rem;
-		width: 32%;
-		height: 20rem;
+		top: 7rem;
+		width: 30%;
+		height: 19rem;
 		transform: rotate(3deg);
 		z-index: 3;
 	}
 
+	/* The score stamp belongs to the No. 01 photo: it sits on the
+	   featured trend's top-right corner, not floating over the board. */
 	.hero-stamp {
 		position: absolute;
 		z-index: 7;
-		right: 1%;
-		bottom: 27%;
+		right: 19%;
+		top: 1.5rem;
 		width: 6.25rem;
 		height: 6.25rem;
 		border: 3px solid var(--red);
@@ -535,7 +557,7 @@
 		display: grid;
 		place-content: center;
 		text-align: center;
-		transform: rotate(8deg);
+		transform: rotate(-8deg);
 	}
 
 	.hero-stamp strong {
@@ -550,74 +572,6 @@
 		font-weight: 800;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
-	}
-
-	.annotation {
-		position: absolute;
-		z-index: 8;
-		display: flex;
-		gap: 0.55rem;
-		align-items: flex-start;
-		max-width: 13.5rem;
-	}
-
-	.annotation > div {
-		background: #fff;
-		border: 1px solid var(--ink);
-		box-shadow: 4px 4px 0 rgba(28, 25, 23, 0.16);
-		padding: 0.7rem 0.8rem;
-	}
-
-	.annotation strong {
-		display: block;
-		font-family: var(--serif);
-		font-size: 1.15rem;
-		line-height: 1.08;
-		font-weight: 800;
-	}
-
-	.annotation p {
-		margin: 0.35rem 0 0;
-		font-size: 0.78rem;
-		font-weight: 650;
-		line-height: 1.45;
-		color: #44403c;
-	}
-
-	.annotation em {
-		color: var(--red);
-		font-style: normal;
-		font-weight: 800;
-	}
-
-	.pin {
-		flex: 0 0 auto;
-		width: 1.65rem;
-		height: 1.65rem;
-		border: 2px solid #fff;
-		border-radius: 999px;
-		background: var(--red);
-		color: #fff;
-		display: grid;
-		place-items: center;
-		font-size: 0.8rem;
-		font-weight: 800;
-		box-shadow: 0 4px 12px rgba(28, 25, 23, 0.2);
-	}
-
-	.annotation-1 {
-		left: 47%;
-		bottom: 2%;
-	}
-
-	.annotation-2 {
-		left: 1%;
-		bottom: 2%;
-	}
-
-	.annotation-3 {
-		right: 0;
-		top: 24%;
 	}
 
 	.contents-deconstruct {
@@ -977,38 +931,31 @@
 		}
 
 		.hero-cluster {
-			min-height: 31rem;
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 0.9rem;
+			min-height: 0;
+		}
+
+		.hero-photo {
+			position: relative;
+			width: 100%;
+			height: auto;
+			aspect-ratio: 4 / 3;
+			transform: none;
 		}
 
 		.hero-photo-main {
-			left: 18%;
-			width: 62%;
-			height: 26rem;
+			grid-column: 1 / -1;
+			aspect-ratio: 16 / 10;
+			order: -1;
 		}
 
-		.hero-photo-left {
-			top: 7rem;
-			width: 38%;
-			height: 16rem;
-		}
-
-		.hero-photo-right {
-			top: 4rem;
-			width: 36%;
-			height: 17rem;
-		}
-
-		.annotation {
-			max-width: 11rem;
-		}
-
-		.annotation-1 {
-			left: 48%;
-			top: 25%;
-		}
-
-		.annotation-3 {
-			top: 18%;
+		.hero-stamp {
+			right: 1.25rem;
+			top: 1.25rem;
+			width: 5.25rem;
+			height: 5.25rem;
 		}
 
 		.contents-deconstruct {

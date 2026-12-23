@@ -12,7 +12,11 @@
 		     injected by the Cloudflare Worker in production, replacing this
 		     placeholder with tags built from the cached trend snapshot.
 		     Local dev (no Worker) leaves the placeholder as a no-op comment
-		     and relies on the static tags in %sveltekit.head% below. -->
+		     and relies on the static tags that SvelteKit renders into the
+		     head template below. IMPORTANT: never write the SvelteKit head
+		     template token inside this comment — SvelteKit populates only
+		     its first occurrence, and a copy here would swallow the real
+		     head content. -->
 		<!--bias:meta-->
 		<meta
 			name="description"

@@ -14,7 +14,7 @@
   "name": "bias-frontend",
   "private": true,
   "scripts": {
-    "build": "vite build && cp build/200.html build/index.html",
+    "build": "vite build && node scripts/finalize-build.mjs",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "dev": "vite dev",
     "prebuild": "node scripts/build-seo.mjs",
