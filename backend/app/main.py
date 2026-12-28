@@ -509,7 +509,7 @@ def forecast_accuracy(db: Session = Depends(get_db)):
     is the snapshot date where its score was highest. A prediction
     "hits" when the actual peak falls inside the predicted peak window
     (snapshot date + start..end weeks). Only snapshots made BEFORE the
-    actual peak are evaluated — hindsight predictions are not counted.
+    actual peak are evaluated. Hindsight predictions are not counted.
     """
     rows = (
         db.query(TrendSnapshot)

@@ -4,16 +4,16 @@
  * Runs automatically before `vite build` (npm `prebuild` hook). Fetches
  * the ranked trends list and writes:
  *
- *   - static/sitemap.xml  — home, secondary pages, one URL per trend
- *   - static/robots.txt   — allow everything, point at the sitemap
+ *   - static/sitemap.xml : home, secondary pages, one URL per trend
+ *   - static/robots.txt  : allow everything, point at the sitemap
  *
  * Both files are plain static assets: the Worker serves them as-is (they
  * live outside /trends/*, so no meta injection is needed), and crawlers
  * read them without executing JavaScript.
  *
  * Sources, in order of preference:
- *   PUBLIC_SITE_URL/api/trends  — the live edge-cached snapshot (default)
- *   PUBLIC_API_URL/api/trends   — direct backend (local dev / CI)
+ *   PUBLIC_SITE_URL/api/trends : the live edge-cached snapshot (default)
+ *   PUBLIC_API_URL/api/trends  : direct backend (local dev / CI)
  *
  * When every source is unreachable the script still writes both files
  * with the static routes only, so a network outage never breaks the
@@ -92,7 +92,7 @@ ${entries}
 `;
 }
 
-/** RSS 2.0 feed of the current ranking — one item per trend, so
+/** RSS 2.0 feed of the current ranking: one item per trend, so
  * subscribers get a fresh "issue" whenever the ranking moves. */
 function buildFeed(trends) {
 	const buildDate = new Date().toUTCString();
@@ -103,7 +103,7 @@ function buildFeed(trends) {
 				? buildDate
 				: new Date(trend.computedAt).toUTCString();
 			return `    <item>
-      <title>${escapeXml(`${trend.name} — Trend Score ${trend.score}${trend.stage ? ` (${trend.stage})` : ''}`)}</title>
+      <title>${escapeXml(`${trend.name}: Trend Score ${trend.score}${trend.stage ? ` (${trend.stage})` : ''}`)}</title>
       <link>${escapeXml(`${siteUrl}/trends/${trend.slug}`)}</link>
       <guid>${escapeXml(`${siteUrl}/trends/${trend.slug}`)}</guid>
       <pubDate>${pubDate}</pubDate>
@@ -113,7 +113,7 @@ function buildFeed(trends) {
 	return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>Bias — The Trend File</title>
+    <title>Bias: The Trend File</title>
     <link>${escapeXml(siteUrl)}</link>
     <description>Fashion trend forecasting: every trend scored 0-100 from live signals, with a projected peak window.</description>
     <language>en-us</language>

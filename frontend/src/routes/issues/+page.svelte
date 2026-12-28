@@ -16,7 +16,7 @@
 </script>
 
 <svelte:head>
-	<title>The archive — past issues of The Trend File · Bias</title>
+	<title>The archive: past issues of The Trend File · Bias</title>
 	<meta
 		name="description"
 		content="Every weekly edition of The Trend File: past fashion trend rankings, frozen at scoring time, browsable by date."
@@ -30,7 +30,7 @@
 		<h1 class="mt-2 text-4xl font-black tracking-tight">Past issues</h1>
 		<p class="mt-3 max-w-2xl text-base leading-relaxed text-stone-600">
 			Every time scores are recomputed, the full ranking is frozen as an issue. Browse what the
-			Trend File said, when it said it — and watch forecasts turn into history.
+			Trend File said, when it said it, and watch forecasts turn into history.
 		</p>
 	</section>
 

@@ -85,10 +85,10 @@
 </script>
 
 <svelte:head>
-	<title>{featured ? `${featured.canonicalAttribute} is No. 01 — ` : ''}Bias: The Trend File</title>
+	<title>{featured ? `${featured.canonicalAttribute} is No. 01: ` : ''}Bias: The Trend File</title>
 	<meta
 		name="description"
-		content="Bias scores fashion trends — colors, patterns, silhouettes, items, fabrics, aesthetics — from editorial, search, video, celebrity, and resale signals, and projects when each one will peak."
+		content="Bias scores fashion trends, colors, patterns, silhouettes, items, fabrics, aesthetics, from editorial, search, video, celebrity, and resale signals, and projects when each one will peak."
 	/>
 	<link rel="canonical" href="{data.origin}/" />
 	<meta property="og:type" content="website" />
@@ -163,7 +163,7 @@
 					<a
 						class="hero-photo hero-photo-left"
 						href="/trends/{slugify(second.canonicalAttribute)}"
-						aria-label="No. 02 trend: {second.canonicalAttribute} — open trend report"
+						aria-label="No. 02 trend: {second.canonicalAttribute}, open trend report"
 					>
 						<img src={cover?.imageUrl} alt={second.canonicalAttribute} />
 						<span class="rank-chip"><b>No. 02</b> {second.canonicalAttribute}</span>
@@ -176,7 +176,7 @@
 					<a
 						class="hero-photo hero-photo-main"
 						href="/trends/{slugify(featured.canonicalAttribute)}"
-						aria-label="No. 01 trend: {featured.canonicalAttribute} — open trend report"
+						aria-label="No. 01 trend: {featured.canonicalAttribute}, open trend report"
 					>
 						<img src={cover?.imageUrl} alt={featured.canonicalAttribute} />
 						<span class="rank-chip"><b>No. 01</b> {featured.canonicalAttribute}</span>
@@ -189,7 +189,7 @@
 					<a
 						class="hero-photo hero-photo-right"
 						href="/trends/{slugify(third.canonicalAttribute)}"
-						aria-label="No. 03 trend: {third.canonicalAttribute} — open trend report"
+						aria-label="No. 03 trend: {third.canonicalAttribute}, open trend report"
 					>
 						<img src={cover?.imageUrl} alt={third.canonicalAttribute} />
 						<span class="rank-chip"><b>No. 03</b> {third.canonicalAttribute}</span>
@@ -566,7 +566,7 @@
 		color: #44403c;
 	}
 
-	/* Rank chip: makes the bulletin-board hierarchy unambiguous —
+	/* Rank chip: makes the bulletin-board hierarchy unambiguous.
 	   every photo says which rank it holds and what trend it shows. */
 	.rank-chip {
 		position: absolute;

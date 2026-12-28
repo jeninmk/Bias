@@ -23,7 +23,7 @@
 	$: trend = detail?.trend;
 	$: metaDescription = !trend
 		? 'Bias fashion trend report.'
-		: `${trend.canonicalAttribute} — ${trend.attributeType} trend scored ${trend.score.trendScore}/100 ` +
+		: `${trend.canonicalAttribute}: ${trend.attributeType} trend scored ${trend.score.trendScore}/100 ` +
 			`(${STAGE_LABELS[trend.stage]?.toLowerCase() ?? trend.stage}). ` +
 			(trend.forecast.weeksToPeak === 0
 				? 'Projected to have peaked. '
@@ -73,14 +73,14 @@
 
 <svelte:head>
 	{#if trend}
-		<title>{trend.canonicalAttribute} — Trend Score {trend.score.trendScore}/100 · Bias</title>
+		<title>{trend.canonicalAttribute}: Trend Score {trend.score.trendScore}/100 · Bias</title>
 	{:else}
 		<title>Trend report · Bias</title>
 	{/if}
 	<meta name="description" content={metaDescription} />
 	<link rel="canonical" href="{data.origin}/trends/{$page.params.slug}" />
 	<meta property="og:type" content="article" />
-	<meta property="og:title" content={trend ? `${trend.canonicalAttribute} — Bias trend report` : 'Bias trend report'} />
+	<meta property="og:title" content={trend ? `${trend.canonicalAttribute}: Bias trend report` : 'Bias trend report'} />
 	<meta property="og:description" content={metaDescription} />
 	<meta property="og:url" content="{data.origin}/trends/{$page.params.slug}" />
 	<meta property="og:image" content={metaImage} />
