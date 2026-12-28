@@ -12,7 +12,7 @@
  *    this Worker and cached by Workers Cache. A visitor gets the last
  *    snapshot immediately; after the fresh window, Cloudflare serves
  *    that snapshot while refreshing it in the background. Only public
- *    GET reads are proxied — ingest endpoints are deliberately not
+ *    GET reads are proxied: ingest endpoints are deliberately not
  *    exposed. `/api/health` is answered at the edge without waking
  *    Render at all.
  *
@@ -27,7 +27,7 @@
  * 4. Cover image proxy (`/img/`): magazine CDNs serve the cover photos
  *    and sometimes block cross-site hotlinking or disappear. The
  *    frontend routes cover URLs through this proxy, which caches them
- *    at the edge for a year. Only hostnames in IMAGE_HOSTS are fetched —
+ *    at the edge for a year. Only hostnames in IMAGE_HOSTS are fetched.
  *    this is not an open proxy.
  */
 
@@ -44,7 +44,7 @@ const META_PLACEHOLDER = '<!--bias:meta-->';
  * cover CDN used by `CURATED_COVERS` in `src/lib/trends.ts` plus the
  * article-image CDN the backend emits in `cover_image.image_url`
  * (image-cdn.hypb.st). `worker.test.mjs` fails when trends.ts contains
- * a host that is missing here — update both together.
+ * a host that is missing here: update both together.
  * @type {readonly string[]}
  */
 export const IMAGE_HOSTS = [
@@ -96,7 +96,7 @@ const SNAPSHOT_PATHS = new Set([
 
 const SITE_TITLE = 'Bias: The Trend File';
 const SITE_DESCRIPTION =
-	'Bias scores fashion trends — colors, patterns, silhouettes, items, fabrics, aesthetics — ' +
+	'Bias scores fashion trends, colors, patterns, silhouettes, items, fabrics, aesthetics, ' +
 	'from editorial, search, video, celebrity, and resale signals, and projects when each one will peak.';
 
 /** @param {string} pathname */
@@ -209,9 +209,9 @@ function buildMeta(pagePath, trendData, env) {
 		const forecast = trend.forecast ?? null;
 		const categories = Array.isArray(trend.source_categories) ? trend.source_categories : [];
 
-		title = `${name} — Trend Score ${score ?? '—'}/100 · Bias`;
+		title = `${name}: Trend Score ${score ?? 'n/a'}/100 · Bias`;
 		description =
-			`${name} — ${trend.attribute_type ?? 'fashion'} trend` +
+			`${name}: ${trend.attribute_type ?? 'fashion'} trend` +
 			(score !== null ? ` scored ${score}/100` : '') +
 			(stage ? ` (${stage})` : '') +
 			(forecast && forecast.weeks_to_peak === 0
@@ -259,7 +259,7 @@ function buildMeta(pagePath, trendData, env) {
  * @param {WorkerEnv} env
  */
 async function fetchTrendPage(request, slug, env) {
-	// The SPA shell is served at "/" — requesting "/index.html" makes the
+	// The SPA shell is served at "/": requesting "/index.html" makes the
 	// assets binding 307-redirect, which would leave us with an empty,
 	// already-consumed body.
 	const assetUrl = new URL('/', request.url);

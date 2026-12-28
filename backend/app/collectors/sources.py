@@ -331,7 +331,7 @@ SOURCE_REGISTRY: tuple[SourceDefinition, ...] = (
     # itself. Observations carry no images by design.
     SourceDefinition(
         id="pinterest-trends-growing",
-        name="Pinterest Trends — Rising Searches",
+        name="Pinterest Trends: Rising Searches",
         homepage_url="https://trends.pinterest.com",
         feed_url="https://api.pinterest.com/v5/trends/keywords/us/top/growing",
         category="pinterest",
@@ -349,7 +349,7 @@ SOURCE_REGISTRY: tuple[SourceDefinition, ...] = (
     ),
     SourceDefinition(
         id="pinterest-trends-monthly",
-        name="Pinterest Trends — Top Monthly Searches",
+        name="Pinterest Trends: Top Monthly Searches",
         homepage_url="https://trends.pinterest.com",
         feed_url="https://api.pinterest.com/v5/trends/keywords/us/top/monthly",
         category="pinterest",

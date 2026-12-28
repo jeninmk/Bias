@@ -18,7 +18,7 @@
 	});
 
 	// Cloudflare Web Analytics (cookieless, free). The beacon token is a
-	// build-time env var set in the Cloudflare dashboard — when it is not
+	// build-time env var set in the Cloudflare dashboard: when it is not
 	// set (local dev), the snippet is omitted entirely.
 	const beaconToken = import.meta.env.VITE_CF_BEACON_TOKEN as string | undefined;
 </script>

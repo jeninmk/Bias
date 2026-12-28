@@ -14,7 +14,7 @@
 </script>
 
 <svelte:head>
-	<title>The palette — color trend intelligence · Bias</title>
+	<title>The palette: color trend intelligence · Bias</title>
 	<meta
 		name="description"
 		content="Color trend forecasting: which colors are emerging, rising, and peaking, scored from runway, editorial, search, and resale signals."

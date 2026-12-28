@@ -156,7 +156,7 @@ test('trend pages get route-specific meta injected from the snapshot', async () 
 		);
 		assert.equal(response.status, 200);
 		const html = await response.text();
-		assert.match(html, /<title>oxblood — Trend Score 91\/100 · Bias<\/title>/);
+		assert.match(html, /<title>oxblood: Trend Score 91\/100 · Bias<\/title>/);
 		assert.match(html, /property="og:url" content="https:\/\/bias\.example\.test\/trends\/oxblood"/);
 		assert.match(html, /og-default\.png/);
 		assert.doesNotMatch(html, /bias:meta/);

@@ -19,7 +19,7 @@
 
 <svelte:head>
 	{#if issue}
-		<title>{formatDate(issue.date)} — The Trend File archive · Bias</title>
+		<title>{formatDate(issue.date)}: The Trend File archive · Bias</title>
 	{:else}
 		<title>Issue · Bias</title>
 	{/if}
@@ -49,7 +49,7 @@
 			<h1 class="mt-2 text-4xl font-black tracking-tight">{formatDate(issue.date)}</h1>
 			<p class="mt-3 max-w-2xl text-base leading-relaxed text-stone-600">
 				The ranking as it stood on this scoring date, frozen. Scores move as new observations
-				arrive — the current live ranking is on the
+				arrive. The current live ranking is on the
 				<a href="/" class="font-semibold text-rose-900 hover:underline">dashboard</a>.
 			</p>
 		</section>

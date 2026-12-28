@@ -5,7 +5,7 @@
 </script>
 
 <svelte:head>
-	<title>Methodology — how Bias scores trends · Bias</title>
+	<title>Methodology: how Bias scores trends · Bias</title>
 	<meta
 		name="description"
 		content="How Bias works: the Trend Score formula (velocity, volume, breadth, sentiment, resale, authority), the 17 source categories, lifecycle stages, and peak forecasting."
@@ -197,7 +197,7 @@
 			<p class="mt-2 max-w-2xl text-sm leading-relaxed text-stone-600">
 				Every weekly issue freezes the forecast made at the time. Once a trend peaks, the
 				prediction is scored: did the actual peak land inside the predicted window? Only
-				snapshots taken <em>before</em> the peak count — hindsight is not a prediction.
+				snapshots taken <em>before</em> the peak count. Hindsight is not a prediction.
 			</p>
 			<div class="mt-4 grid gap-4 sm:grid-cols-4">
 				<div class="border border-stone-200 bg-white p-4">
@@ -211,13 +211,13 @@
 				<div class="border border-stone-200 bg-white p-4">
 					<p class="text-xs font-bold uppercase tracking-widest text-stone-500">Accuracy</p>
 					<p class="mt-1 font-display text-3xl font-black">
-						{data.accuracy.accuracyPct ?? '—'}<span class="text-lg text-stone-400">%</span>
+						{data.accuracy.accuracyPct ?? 'n/a'}<span class="text-lg text-stone-400">%</span>
 					</p>
 				</div>
 				<div class="border border-stone-200 bg-white p-4">
 					<p class="text-xs font-bold uppercase tracking-widest text-stone-500">Avg. timing error</p>
 					<p class="mt-1 font-display text-3xl font-black">
-						{data.accuracy.avgAbsPeakErrorWeeks ?? '—'}<span class="text-lg text-stone-400"> wks</span>
+						{data.accuracy.avgAbsPeakErrorWeeks ?? 'n/a'}<span class="text-lg text-stone-400"> wks</span>
 					</p>
 				</div>
 				<div class="border border-stone-200 bg-white p-4">

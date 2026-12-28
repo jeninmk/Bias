@@ -41,6 +41,9 @@ export type ApiResult<T> = { data: T | null; error: string | null };
  * after an underscore may be a digit (e.g. `weeks_in_top_5` becomes
  * `weeksInTop5`), so the pattern covers letters and digits. */
 function toCamel(value: unknown): unknown {
+	// No em dashes anywhere on the site, including article titles and
+	// other text that arrives from external sources.
+	if (typeof value === 'string') return value.replace(/\s*\u2014\s*/g, ', ');
 	if (Array.isArray(value)) return value.map(toCamel);
 	if (value && typeof value === 'object') {
 		return Object.fromEntries(
@@ -183,7 +186,7 @@ export interface Issue {
 	trends: IssueTrend[];
 }
 
-/** GET /api/issues: the weekly archive — every stored ranking, newest first.
+/** GET /api/issues: the weekly archive: every stored ranking, newest first.
  * NOTE: getJson has already converted the response to camelCase. */
 export async function fetchIssues(): Promise<ApiResult<Issue[]>> {
 	const { data, error } = await getJson<unknown>('/api/issues');
