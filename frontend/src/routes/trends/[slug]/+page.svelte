@@ -103,19 +103,19 @@
 		{#if photos.length > 0}
 			<div
 				class="grid gap-4 {photos.length === 1
-					? 'grid-cols-1'
+					? 'grid-cols-1 justify-items-center'
 					: photos.length === 2
 						? 'grid-cols-2'
 						: 'grid-cols-3'}"
 			>
 				{#each photos as photo, i (photo.imageUrl)}
-					<figure class="relative">
+					<figure class="relative {photos.length === 1 ? 'w-full max-w-md' : ''}">
 						<img
 							src={photo.imageUrl}
 							alt={photo.articleTitle ?? trend.canonicalAttribute}
-							class="{photos.length === 1
-								? 'aspect-[16/9]'
-								: 'aspect-[3/4]'} cover-photo w-full object-cover"
+							class="aspect-[3/4] cover-photo w-full {photos.length === 1
+								? 'bg-stone-100 object-contain'
+								: 'object-cover'}"
 						/>
 						{#if i === 0 && trend.attributeType === 'color' && COLOR_HEX[trend.canonicalAttribute]}
 							<ColorSwatch
