@@ -51,7 +51,6 @@ export const IMAGE_HOSTS = [
 	'image-cdn.hypb.st',
 	'imgix.bustle.com',
 	'www.datocms-assets.com',
-	'elle-baltic.com',
 	'img-cdn.publive.online',
 	'assets.vogue.com',
 	'media.sheerluxe.com',

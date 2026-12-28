@@ -400,8 +400,8 @@ export const CURATED_COVERS: Record<string, CuratedCover[]> = {
 			source: 'Who What Wear'
 		},
 		{
-			imageUrl: 'https://elle-baltic.com/wp-content/uploads/2025/12/Mugler-clp-S26-097.jpg',
-			source: 'Elle Baltic'
+			imageUrl: 'https://i.pinimg.com/736x/e5/09/07/e50907632f295fe22fa1a14d3947f695.jpg',
+			source: 'Pinterest'
 		},
 		{
 			imageUrl: 'https://media.sheerluxe.com/_G8yfZC2-4up-bhTJSxkrIIMmP0=/1600x900/smart/https%3A%2F%2Fsheerluxe.com%2Fsites%2Fsheerluxe%2Ffiles%2Farticles%2F2025%2F09%2Fsl-site-assets-160925-hero-5-trends-to-take-to-the-office.jpg',
